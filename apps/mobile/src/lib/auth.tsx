@@ -13,6 +13,8 @@ type AuthValue = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /** NFR09: delete the account and everything kept about it, then forget it on this phone. */
+  deleteAccount: (password: string) => Promise<void>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -82,6 +84,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         accept(unwrap(await api.POST('/api/v1/auth/register', { body: { name, email, password } }))),
       signOut: async () => {
         await api.POST('/api/v1/auth/logout').catch(() => undefined); // close the session on the server too
+        await session.set(null);
+        ended();
+      },
+      deleteAccount: async (password) => {
+        unwrap(await api.POST('/api/v1/account/delete', { body: { password, confirm: 'DELETE' } }));
         await session.set(null);
         ended();
       },

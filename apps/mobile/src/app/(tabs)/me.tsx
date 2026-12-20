@@ -93,6 +93,15 @@ export default function MeScreen() {
           onPress={() => router.push('/sharing')}
         />
       </Card>
+      <Card>
+        <Row
+          testID="row-privacy"
+          title="Privacy notice"
+          detail="How your records are kept, shared and deleted"
+          onPress={() => router.push('/privacy')}
+        />
+        <Row testID="row-delete" title="Delete my account" onPress={() => router.push('/delete-account')} />
+      </Card>
       {profile.error ? <Txt variant="bodySmall">{profile.error.message}</Txt> : null}
       <Button testID="sign-out" title="Sign out" kind="quiet" onPress={signOut} />
     </Screen>

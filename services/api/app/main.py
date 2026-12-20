@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.assistant.router import router as quick_add_router
+from app.auth.account import router as account_router
 from app.auth.deps import require_role
 from app.auth.router import router as auth_router
 from app.catalogue.router import router as catalogue_router
@@ -59,7 +60,7 @@ def create_app() -> FastAPI:
     )
     install_request_middleware(app)
     install_error_handlers(app)
-    for shared in (health_router, auth_router, foods_router, catalogue_router, jobs_router):
+    for shared in (health_router, auth_router, account_router, foods_router, catalogue_router, jobs_router):
         app.include_router(shared)
     # A person's own records: an account with role "dietitian" has none and reaches others' only through /dietitian.
     own = [require_role("user")]

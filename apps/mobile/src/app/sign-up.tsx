@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Field, FormError } from '@/components/form';
-import { Screen } from '@/components/ui';
+import { Screen, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 
 export default function SignUpScreen() {
@@ -53,6 +53,16 @@ export default function SignUpScreen() {
         onChangeText={setPassword}
       />
       <FormError message={error} />
+      <Txt variant="caption">
+        Your records stay yours: only you see them unless you share with a dietitian, and you can delete everything at
+        any time.
+      </Txt>
+      <Button
+        testID="privacy-link"
+        title="Read the privacy notice"
+        kind="quiet"
+        onPress={() => router.push('/privacy')}
+      />
       <Button
         testID="sign-up"
         title="Create account"

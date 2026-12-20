@@ -81,8 +81,10 @@ function Routes() {
         <Stack.Screen name="twin/history" options={{ title: 'Twin history' }} />
         <Stack.Screen name="sharing" options={{ title: 'Share with a dietitian' }} />
         <Stack.Screen name="assistant" options={{ title: 'Assistant' }} />
+        <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
       </Stack.Protected>
       <Stack.Screen name="connection" options={{ title: 'Connection' }} />
+      <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
     </Stack>
   );
 }

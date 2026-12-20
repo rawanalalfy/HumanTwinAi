@@ -1675,6 +1675,56 @@
         "title": "DeclaredList",
         "type": "object"
       },
+      "DeleteIn": {
+        "properties": {
+          "confirm": {
+            "description": "Must be the word \"DELETE\"",
+            "title": "Confirm",
+            "type": "string"
+          },
+          "password": {
+            "description": "The account's password, asked again",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "confirm"
+        ],
+        "title": "DeleteIn",
+        "type": "object"
+      },
+      "DeletedOut": {
+        "properties": {
+          "deleted": {
+            "default": true,
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "dietitian_access_ended": {
+            "title": "Dietitian Access Ended",
+            "type": "integer"
+          },
+          "photos_deleted": {
+            "title": "Photos Deleted",
+            "type": "integer"
+          },
+          "policy_version": {
+            "default": "2026-12-20",
+            "title": "Policy Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "photos_deleted",
+          "dietitian_access_ended"
+        ],
+        "title": "DeletedOut",
+        "type": "object"
+      },
       "DietitianOut": {
         "properties": {
           "email": {
@@ -8796,6 +8846,92 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/account/delete": {
+      "post": {
+        "operationId": "delete_account_api_v1_account_delete_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Account",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/api/v1/assistant/chat": {
       "post": {
         "description": "Answer one message. Saves nothing: it returns a proposal, a check result or the screen to open, and the app\nsaves through the ordinary endpoints once the user agrees. The message is neither stored nor logged.",

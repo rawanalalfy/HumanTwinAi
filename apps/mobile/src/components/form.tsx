@@ -16,7 +16,7 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  kind?: 'primary' | 'secondary' | 'quiet';
+  kind?: 'primary' | 'secondary' | 'quiet' | 'danger';
   busy?: boolean;
   disabled?: boolean;
   testID?: string;
@@ -27,19 +27,26 @@ export function Button({
       testID={testID}
       accessibilityRole="button"
       accessibilityState={{ disabled: off, busy }}
-      onPress={off ? undefined : onPress}
+      disabled={off}
+      onPress={onPress}
       style={({ pressed }) => [
         styles.button,
         kind === 'primary' && styles.primary,
         kind === 'secondary' && styles.secondary,
         kind === 'quiet' && styles.quiet,
+        kind === 'danger' && styles.danger,
         off && styles.off,
         pressed && !off && styles.pressed,
       ]}>
       {busy ? (
         <ActivityIndicator color={kind === 'primary' ? colors.surface : colors.twin} />
       ) : (
-        <Txt variant="body" style={[styles.buttonText, { color: kind === 'primary' ? colors.surface : colors.twin }]}>
+        <Txt
+          variant="body"
+          style={[
+            styles.buttonText,
+            { color: kind === 'primary' ? colors.surface : kind === 'danger' ? colors.ink : colors.twin },
+          ]}>
           {title}
         </Txt>
       )}
@@ -276,6 +283,7 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.twin },
   secondary: { backgroundColor: colors.surfaceAlt },
   quiet: { backgroundColor: 'transparent' },
+  danger: { backgroundColor: colors.safetySoft, borderWidth: 1, borderColor: colors.safety }, // ink text: readable
   off: { opacity: 0.5 },
   pressed: { opacity: 0.8 },
   buttonText: { fontFamily: fonts.bodySemi },
