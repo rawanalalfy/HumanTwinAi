@@ -16,6 +16,14 @@ for Nutrition, and we found no open licence. Only the 24 foods the app needs are
 in this repository. Ask the publisher before adding many more. Where no row fits a food (fava beans, for example), it has
 no value here and the app shows it as unknown.
 
+
+## `food_label_levels.csv`
+
+What a US food label calls "high": 20% or more of the Daily Value (vitamin K: 120 µg, so 24 µg or more). It is used only
+by rule VK1, for medicines whose own label says that vitamin K in food may affect them (warfarin). The labels name no
+amount, so this level decides which meals are left for a pharmacist. **It is not a clinical limit**, and a pharmacist has
+not reviewed it yet.
+
 ## The weight model
 
 `services/api/app/simulation/hall_adult.py` is a Python port of `adult_weight` in the R package `bw`. The equations were

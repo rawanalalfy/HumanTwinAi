@@ -3,11 +3,13 @@
 import asyncio
 import uuid
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.common.errors import ApiError
 from app.db.models import (
     AgentResult,
     Evidence,
@@ -26,7 +28,7 @@ from app.nutrition.intake import current_meals, day_totals
 from app.nutrition.nutrients import CORE
 from app.recommend import explain
 from app.recommend.coordinator import Coordinator, Outcome
-from app.recommend.interfaces import Context
+from app.recommend.interfaces import Candidate, Context
 from app.recommend.roles import (
     RANKING_VERSION,
     CataloguePlanner,
@@ -44,7 +46,7 @@ from app.twin.service import get_twin, latest_state
 
 MAX_RECHECKS = 3
 RECENT_DAYS = 3
-ENGINE_VERSION = "safety-1"
+ENGINE_VERSION = "safety-2"  # 2: rule VK1, vitamin K and the medicines whose label names it (INC-07)
 
 
 async def today_totals(db: AsyncSession, user_id: uuid.UUID, day: date) -> tuple[dict[str, Total], int]:
@@ -112,7 +114,7 @@ async def generate(db: AsyncSession, recommendation_id: uuid.UUID) -> str:
                 bad = [c.text for c in out.run.checks if c.result not in OK]
                 out.status, out.pick, out.message = final, None, " ".join(bad)
             out.roles.append(("final_validator", final.lower(), {"checks_run": len(out.run.checks) + 1}))
-        await _store(db, rec, ctx, out, guard, rechecks, evidence.version)
+        await store(db, rec, ctx, out, guard, rechecks, evidence.version)
         await db.commit()
         return rec.status
     await finish_incomplete(db, rec, "Your record kept changing during the check. Nothing was lost; try again.")
@@ -134,7 +136,7 @@ def _check_row(rec_id: uuid.UUID, meal: str | None, check: Check) -> SafetyCheck
     )  # fmt: skip
 
 
-async def _store(
+async def store(
     db: AsyncSession, rec: Recommendation, ctx: Context, out: Outcome, guard: Check, rechecks: list[Check],
     kg_version: dict[str, Any],
 ) -> None:  # fmt: skip
@@ -163,7 +165,8 @@ async def _store(
             "reasons": [r.as_dict() for r in why], "limitations": [r.as_dict() for r in limits],
             "references": refs, "sources": srcs, "lifestyle": lifestyle,
             "meal": {
-                "catalogue_meal_id": str(c.meal_id), "name": c.name, "name_ar": c.name_ar, "cuisine": c.cuisine,
+                "catalogue_meal_id": str(c.meal_id) if c.in_catalogue else None,
+                "name": c.name, "name_ar": c.name_ar, "cuisine": c.cuisine,
                 "meal_types": list(c.meal_types), "cost_level": c.cost_level, "reviewed": c.reviewed,
                 "source": c.source,
                 "items": [
@@ -175,7 +178,8 @@ async def _store(
             },
         }  # fmt: skip
         rec.explanation = " ".join(r.text for r in why)
-        db.add(RecommendedItem(item_id=uuid.uuid4(), recommendation_id=rid, catalogue_meal_id=c.meal_id, rank=1))
+        if c.in_catalogue:
+            db.add(RecommendedItem(item_id=uuid.uuid4(), recommendation_id=rid, catalogue_meal_id=c.meal_id, rank=1))
         for evidence_id in await _evidence(db, srcs):
             db.add(RecommendationEvidence(rec_evidence_id=uuid.uuid4(), recommendation_id=rid, evidence_id=evidence_id))
     else:
@@ -215,6 +219,25 @@ async def _evidence(db: AsyncSession, sources: list[dict[str, str]]) -> list[uui
     return out
 
 
+async def _revised_meal(db: AsyncSession, rec: Recommendation, catalogue: list[Candidate]) -> Candidate | None:
+    """A dietitian's version of a meal, read back from the stored result: it is not in the catalogue."""
+    from app.sharing.review import build_meal
+
+    result = await db.scalar(
+        select(AgentResult.payload).where(
+            AgentResult.recommendation_id == rec.recommendation_id, AgentResult.role == "coordinator"
+        )
+    )
+    meal = (result or {}).get("meal")
+    if meal is None:
+        return None
+    foods = [(uuid.UUID(i["food_id"]), Decimal(str(i["grams"]))) for i in meal["items"]]
+    try:
+        return await build_meal(db, catalogue, meal["name"], foods, meal, "")
+    except ApiError:  # a food left the catalogue; the rest of the comparison still runs
+        return None
+
+
 async def mark_outdated(db: AsyncSession, user_id: uuid.UUID, state: TwinState) -> int:
     """Called for every new twin version. A released recommendation whose inputs changed becomes OUTDATED with the
     reason; its original twin version, date and content stay as they were."""
@@ -246,6 +269,8 @@ async def mark_outdated(db: AsyncSession, user_id: uuid.UUID, state: TwinState) 
     count = 0
     for rec, used in rows:
         meal = meals.get(picks.get(rec.recommendation_id, uuid.UUID(int=0)))
+        if meal is None and (rec.model_config_used or {})["request"].get("revision_of"):
+            meal = await _revised_meal(db, rec, list(meals.values()))
         parts = changed_parts(used, state.snapshot)
         reason = None
         if parts:

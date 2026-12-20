@@ -82,6 +82,12 @@ async def limit_quick_add(user_id: uuid.UUID) -> None:
         raise _too_many()
 
 
+async def limit_user(name: str, user_id: uuid.UUID, per_minute: int) -> None:
+    count = await _hit(f"rl:{name}:{user_id}", 60)
+    if count is not None and count > per_minute:
+        raise _too_many()
+
+
 async def check_login_failures(email: str) -> None:
     if await _get(f"rl:loginfail:{_email_key(email)}") >= get_settings().login_failures_per_email:
         raise ApiError(429, "rate_limited", "Too many failed sign-ins for this account. Wait 15 minutes.")

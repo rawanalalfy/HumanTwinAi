@@ -1,0 +1,2 @@
+nutrient,daily_value,high_percent,unit,source,url,verified_on,note
+vitamin_k,120,20,µg,"FDA, Daily Value on the Nutrition and Supplement Facts Labels",https://www.fda.gov/food/nutrition-facts-label/daily-value-nutrition-and-supplement-facts-labels,2026-12-20,"The page lists 120 mcg for vitamin K and calls 20% DV or more per serving high. It is a food-label level, not a clinical limit for a medicine"

@@ -77,7 +77,7 @@ PER_100G = {k: Decimal(v) for k, v in {
 
 def meal(
     name: str, foods: list[tuple[str, str, tuple[str, ...]]], category: str = "Vegetables and Vegetable Products",
-    per: dict[str, Decimal] | None = None, **more: Any,
+    per: dict[str, Decimal] | None = None, vitamin_k: float | None = 2, **more: Any,
 ) -> Candidate:  # fmt: skip
     """foods: (shown name, exact graph name, contains)"""
     items = tuple(
@@ -91,6 +91,8 @@ def meal(
     calc = [Item(i.name, i.grams, PER_100G if per is None else per) for i in items]
     return Candidate(
         meal_id=uuid.uuid5(uuid.NAMESPACE_DNS, name), slug=name, name=name, items=items, totals=totals(calc, CORE),
+        vitamin_k=Total("vitamin_k", None if vitamin_k is None else Decimal(str(vitamin_k)),
+                        [items[0].name] if vitamin_k is None else []),
         **(defaults | more),
     )  # fmt: skip
 

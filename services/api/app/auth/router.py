@@ -21,7 +21,7 @@ from app.auth.security import (
     verify_password,
 )
 from app.common.errors import ApiError, ErrorBody
-from app.db.models import AuditEvent, DigitalTwin, HealthProfile, Session, User
+from app.db.models import AuditEvent, Dietitian, DigitalTwin, HealthProfile, Session, User
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 limited = [Depends(ratelimit.limit_auth_requests)]
@@ -43,6 +43,17 @@ class RegisterIn(BaseModel):
     def _strip(cls, value: str) -> str:
         if not value.strip():
             raise ValueError("Enter your name.")
+        return value.strip()
+
+
+class RegisterDietitianIn(RegisterIn):
+    license_number: str = Field(min_length=3, max_length=100)
+
+    @field_validator("license_number")
+    @classmethod
+    def _licence(cls, value: str) -> str:
+        if len(value.strip()) < 3:
+            raise ValueError("Enter your licence number.")
         return value.strip()
 
 
@@ -105,13 +116,13 @@ def _email(value: str) -> str:
     return value.strip().lower()
 
 
-@router.post("/register", status_code=201, response_model=TokensOut, responses=ERRORS, dependencies=limited)
-async def register(body: RegisterIn, db: DB) -> TokensOut:
-    """Create an account and sign in. Registration is idempotent by email: a second attempt returns 409."""
+async def _new_user(db: DB, body: RegisterIn, role: Literal["user", "dietitian"]) -> User:
     email = _email(body.email)
     if await db.scalar(select(func.count()).select_from(User).where(User.email == email)):
         raise ApiError(409, "email_taken", "An account with this email already exists. Sign in instead.", "email")
-    user = User(user_id=uuid.uuid4(), name=body.name, email=email, password_hash=hash_password(body.password))
+    user = User(
+        user_id=uuid.uuid4(), name=body.name, email=email, password_hash=hash_password(body.password), role=role
+    )
     db.add(user)
     try:
         await db.flush()
@@ -120,8 +131,32 @@ async def register(body: RegisterIn, db: DB) -> TokensOut:
         raise ApiError(
             409, "email_taken", "An account with this email already exists. Sign in instead.", "email"
         ) from None
+    return user
+
+
+@router.post("/register", status_code=201, response_model=TokensOut, responses=ERRORS, dependencies=limited)
+async def register(body: RegisterIn, db: DB) -> TokensOut:
+    """Create an account and sign in. Registration is idempotent by email: a second attempt returns 409."""
+    user = await _new_user(db, body, "user")
     db.add(HealthProfile(user_id=user.user_id))
     db.add(DigitalTwin(user_id=user.user_id, current_version=0))  # version 1 comes with the first profile save
+    tokens = await _open_session(db, user)
+    _audit(db, user.user_id, "register")
+    await db.commit()
+    return tokens
+
+
+@router.post("/register-dietitian", status_code=201, response_model=TokensOut, responses=ERRORS, dependencies=limited)
+async def register_dietitian(body: RegisterDietitianIn, db: DB) -> TokensOut:
+    """A dietitian's account. It has no twin and sees nothing until a user shares with it. The licence number is
+    stored and shown as typed; the prototype does not verify it (D43)."""
+    user = await _new_user(db, body, "dietitian")
+    db.add(
+        Dietitian(
+            dietitian_id=uuid.uuid4(), user_id=user.user_id, name=user.name, email=user.email,
+            license_number=body.license_number,
+        )
+    )  # fmt: skip
     tokens = await _open_session(db, user)
     _audit(db, user.user_id, "register")
     await db.commit()

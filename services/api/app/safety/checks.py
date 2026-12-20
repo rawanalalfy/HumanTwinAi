@@ -13,7 +13,7 @@ from datetime import date, timedelta
 from typing import Any, Literal
 
 from app.nutrition.calculator import Total
-from app.safety.dri import Dri, age_on
+from app.safety.dri import Dri, LabelLevel, age_on
 
 Result = Literal["PASSED", "FAILED", "UNRESOLVED", "NOT_APPLICABLE", "ERROR"]
 Verdict = Literal["RELEASED", "WITHHELD", "NEEDS_INFORMATION", "INCOMPLETE"]
@@ -209,7 +209,11 @@ def medicines(
     kg: Mapping[str, Any] | None,
     error: str | None,
     name_studies: Sequence[Mapping[str, Any]] = (),
+    vitamin_k: Total | None = None,
+    diet_labels: Sequence[Mapping[str, Any]] = (),
+    high_vitamin_k: LabelLevel | None = None,
 ) -> Check:
+    """`diet_labels`: statements of the chosen products' labels that name vitamin K in food (rule VK1)."""
     kind = "medicines"
     if not meds:
         return Check(kind, "NOT_APPLICABLE", "No medicine or supplement is recorded.")
@@ -262,16 +266,65 @@ def medicines(
             "The recorded medicine is not taken by mouth, so food evidence does not apply.",
             rule="R12",
         )
+    vk = _vitamin_k(vitamin_k, diet_labels, high_vitamin_k)
+    if vk is not None and vk.result != "PASSED":
+        return vk
     names = ", ".join(t["medication"] for t in oral)
     return Check(
         kind, "PASSED", f"The exact product is confirmed for {names}, and the knowledge graph holds no "
         "human study of it "
         "with these ingredients. The graph covers only 8 medicines and a sample of studies, so this is not proof that "
         "there is no interaction.", rule="R5", limited=True,
+        notes=[vk.text] if vk else [],
+        numbers=vk.numbers if vk else {},
         sources=[
-            {"name": f"DailyMed label: {t['medication']}", "url": u}
-            for t in oral for u in dict.fromkeys(r["source_url"] for r in t.get("rules", []))
+            *(vk.sources if vk else []),
+            *({"name": f"DailyMed label: {t['medication']}", "url": u}
+            for t in oral for u in dict.fromkeys(r["source_url"] for r in t.get("rules", []))),
         ],
+    )  # fmt: skip
+
+
+def _vitamin_k(meal: Total | None, labels: Sequence[Mapping[str, Any]], level: LabelLevel | None) -> Check | None:
+    """Rule VK1. Some labels (warfarin) say that vitamin K in food may affect the medicine. Nothing is "found" by study
+    in the graph for most leafy greens, so without this rule a plate of spinach would pass.
+
+    A meal high in vitamin K, or whose vitamin K is not fully known, is left for a pharmacist. "High" is the food-label
+    level, because no label gives an amount. It is not a clinical limit, and the rule never says how much to eat.
+    """
+    if not labels:
+        return None
+    names = ", ".join(dict.fromkeys(str(x["medication"]) for x in labels))
+    sources = [{"name": f"DailyMed label: {x['medication']}", "url": str(x["source_url"])} for x in labels]
+    evidence = [{"medication": x["medication"], "label_text": x["text"]} for x in labels]
+    said = f"The label of {names} says that vitamin K in food may affect it."
+
+    def result(outcome: Result, text: str, numbers: dict[str, Any] | None = None) -> Check:
+        more = [level.source()] if level else []
+        return Check(
+            "medicines", outcome, text, rule="VK1", evidence=evidence,
+            sources=list({s["url"]: s for s in [*sources, *more]}.values()), numbers=numbers or {},
+        )  # fmt: skip
+
+    if level is None or meal is None or meal.value is None:
+        return result("UNRESOLVED", f"{said} The vitamin K of this meal is not known, so it cannot be compared.")
+    value = float(meal.value)
+    numbers = {
+        "vitamin_k": {"meal": round(value, 1), "high": level.high, "unit": level.unit, "complete": meal.complete}
+    }
+    if value >= level.high:
+        return result(
+            "UNRESOLVED", f"{said} This meal has {_amount(value, level.unit)}, and {_amount(level.high, level.unit)} "
+            "or more counts as high on a food label. A pharmacist or doctor needs to review it.", numbers,
+        )  # fmt: skip
+    if not meal.complete:
+        return result(
+            "UNRESOLVED", f"{said} {', '.join(meal.missing)} has no vitamin K value, so this meal's amount is not "
+            "known.", numbers,
+        )  # fmt: skip
+    return result(
+        "PASSED", f"{said} This meal has {_amount(value, level.unit)}, below the {_amount(level.high, level.unit)} a "
+        "food label calls high. Ask your pharmacist before changing how much of it you usually eat.", numbers,
     )  # fmt: skip
 
 

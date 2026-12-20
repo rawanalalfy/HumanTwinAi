@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
 from app.assistant.router import router as quick_add_router
+from app.auth.deps import require_role
 from app.auth.router import router as auth_router
 from app.catalogue.router import router as catalogue_router
 from app.common.errors import install_error_handlers
@@ -28,6 +29,8 @@ from app.recommend.router import router as recommend_router
 from app.records.daily import router as daily_router
 from app.records.health_import import router as health_import_router
 from app.records.medications import router as medications_router
+from app.sharing.dietitian import router as dietitian_router
+from app.sharing.router import router as sharing_router
 from app.simulation.router import router as simulation_router
 from app.twin.router import router as twin_router
 
@@ -56,23 +59,16 @@ def create_app() -> FastAPI:
     )
     install_request_middleware(app)
     install_error_handlers(app)
-    app.include_router(health_router)
-    app.include_router(auth_router)
-    app.include_router(profile_router)
-    app.include_router(medications_router)
-    app.include_router(daily_router)
-    app.include_router(health_import_router)
-    app.include_router(quick_add_router)
-    app.include_router(progress_router)
-    app.include_router(foods_router)
-    app.include_router(meals_router)
-    app.include_router(photo_router)
-    app.include_router(catalogue_router)
-    app.include_router(twin_router)
-    app.include_router(recommend_router)
-    app.include_router(feedback_router)
-    app.include_router(simulation_router)
-    app.include_router(jobs_router)
+    for shared in (health_router, auth_router, foods_router, catalogue_router, jobs_router):
+        app.include_router(shared)
+    # A person's own records: an account with role "dietitian" has none and reaches others' only through /dietitian.
+    own = [require_role("user")]
+    for personal in (
+        profile_router, medications_router, daily_router, health_import_router, quick_add_router, progress_router,
+        meals_router, photo_router, twin_router, recommend_router, feedback_router, simulation_router, sharing_router,
+    ):  # fmt: skip
+        app.include_router(personal, dependencies=own)
+    app.include_router(dietitian_router)
     return app
 
 

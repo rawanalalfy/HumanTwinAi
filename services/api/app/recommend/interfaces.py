@@ -50,6 +50,8 @@ class Candidate:
     source: str | None
     items: tuple[CandidateItem, ...]
     totals: Mapping[str, Total]
+    in_catalogue: bool = True  # False: a dietitian's own version of a meal
+    vitamin_k: Total | None = None  # for medicines whose label names it; not one of the totals shown on a meal
 
 
 @dataclass(frozen=True)
@@ -139,3 +141,5 @@ class IKnowledgeEvidenceService(Protocol):
     def name_studies(
         self, items: Sequence[Any], meds: Sequence[Mapping[str, Any]]
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]: ...
+
+    def vitamin_k_labels(self, kg: Mapping[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]: ...

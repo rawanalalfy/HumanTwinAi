@@ -15,7 +15,7 @@ from app.auth.deps import DB, Me
 from app.common.errors import ApiError, ErrorBody
 from app.common.idempotency import require_idempotency_key, run_once
 from app.core.config import get_settings
-from app.db.models import AgentResult, Recommendation, RecommendedItem, TwinState
+from app.db.models import AgentResult, ProfessionalReview, Recommendation, RecommendedItem, TwinState
 from app.jobs import queue
 from app.nutrition.schemas import TotalsOut
 from app.recommend.feedback import FeedbackOut, current_feedback, feedback_out
@@ -51,7 +51,7 @@ class CheckOut(BaseModel):
     check_type: Literal["foods_known", "allergies", "medicines", "clinical_limits", "twin_version"]
     result: Literal["PASSED", "FAILED", "UNRESOLVED", "NOT_APPLICABLE", "ERROR"]
     text: str
-    rule: str | None = Field(description="Knowledge graph rule (R1-R12), when one decided")
+    rule: str | None = Field(description="Knowledge graph rule (R1-R12) or VK1, when one decided")
     rule_text: str | None
     sources: list[CitedSourceOut]
     queries_run: int = Field(description="Graph queries stored with this check")
@@ -71,7 +71,7 @@ class SuggestedItemOut(BaseModel):
 
 
 class SuggestedMealOut(BaseModel):
-    catalogue_meal_id: uuid.UUID
+    catalogue_meal_id: uuid.UUID | None = Field(description="Null for a meal a dietitian revised")
     name: str
     name_ar: str | None
     cuisine: str | None
@@ -126,6 +126,17 @@ class LifestyleOut(BaseModel):
     unavailable: list[str]
 
 
+class ReviewOut(BaseModel):
+    """A dietitian's decision (FR37), shown beside the suggestion it belongs to. The suggestion itself never changes."""
+
+    decision: Literal["approve", "revise", "reject"]
+    reason: str
+    reviewer_name: str
+    reviewer_license: str | None = Field(description="As the dietitian typed it; nobody has verified it")
+    reviewed_at: datetime
+    revised_recommendation_id: uuid.UUID | None = Field(description="The new meal, which passed every check itself")
+
+
 class RecommendationOut(BaseModel):
     recommendation_id: uuid.UUID
     status: Status
@@ -137,6 +148,8 @@ class RecommendationOut(BaseModel):
     fix: Fix | None = Field(description="The profile section where the missing information goes")
     outdated_reason: str | None
     alternative_to: uuid.UUID | None
+    revision_of: uuid.UUID | None = Field(default=None, description="The suggestion a dietitian revised into this one")
+    review: ReviewOut | None = Field(default=None, description="A dietitian's decision on this suggestion")
     meal: SuggestedMealOut | None
     checked_meal: str | None = Field(description="The meal the checks below belong to")
     checks: list[CheckOut]
@@ -153,7 +166,9 @@ class RecommendationOut(BaseModel):
 # R5's own text contains a word no screen may show (product rule 2). The graph keeps its text; the meaning is the same.
 _SHOWN_RULE = {
     "R5": "No matching record is found in the searched graph, so this is reported only as "
-    '"nothing found in this graph". It never clears a food or a medicine.'
+    '"nothing found in this graph". It never clears a food or a medicine.',
+    "VK1": "The label of a recorded medicine says that vitamin K in food may affect it. A meal that is high in "
+    "vitamin K, or whose vitamin K is not known, is left for a pharmacist or doctor to review.",
 }
 
 
@@ -166,7 +181,7 @@ def _rule_text(rule: str | None) -> str | None:
     return text
 
 
-async def _out(db: AsyncSession, rec: Recommendation) -> RecommendationOut:
+async def recommendation_out(db: AsyncSession, rec: Recommendation) -> RecommendationOut:
     version = await db.scalar(select(TwinState.version).where(TwinState.state_id == rec.state_id))
     result: dict[str, Any] = (
         await db.scalar(
@@ -177,13 +192,18 @@ async def _out(db: AsyncSession, rec: Recommendation) -> RecommendationOut:
         or {}
     )
     answer = await current_feedback(db, rec.recommendation_id)
+    review = await db.scalar(
+        select(ProfessionalReview).where(ProfessionalReview.recommendation_id == rec.recommendation_id)
+    )
     used = rec.model_config_used or {}
     request = used["request"]
     return RecommendationOut(
         recommendation_id=rec.recommendation_id, status=rec.status, created_at=rec.created_at,
         local_date=request["local_date"], meal_type=request.get("meal_type"), twin_version=int(version or 0),
         message=rec.withhold_reason, fix=result.get("fix"), outdated_reason=rec.outdated_reason,
-        alternative_to=request.get("alternative_to"), meal=result.get("meal"), checked_meal=result.get("checked_meal"),
+        alternative_to=request.get("alternative_to"), revision_of=request.get("revision_of"),
+        review=ReviewOut.model_validate(review, from_attributes=True) if review else None,
+        meal=result.get("meal"), checked_meal=result.get("checked_meal"),
         checks=[
             CheckOut(**{k: c[k] for k in ("check_type", "result", "rule", "sources")},
                      text=" ".join([c["text"], *c["notes"]]), rule_text=_rule_text(c["rule"]), queries_run=c["trace"])
@@ -231,7 +251,7 @@ async def _request(db: AsyncSession, user_id: uuid.UUID, key: str, request: dict
         select(Recommendation).where(Recommendation.user_id == user_id, Recommendation.request_id == key)
     )
     if prior is not None:  # a retry that arrives before the first response was stored
-        return await _out(db, prior)
+        return await recommendation_out(db, prior)
     state = await latest_state(db, (await get_twin(db, user_id)).twin_id)
     if state is None:
         raise ApiError(
@@ -252,7 +272,7 @@ async def _request(db: AsyncSession, user_id: uuid.UUID, key: str, request: dict
         log.exception("enqueue failed")
         await finish_incomplete(db, rec, "The recommendation service is not reachable. Try again in a moment.")
     await db.refresh(rec)
-    return await _out(db, rec)
+    return await recommendation_out(db, rec)
 
 
 @router.post("", status_code=202, response_model=RecommendationOut, responses=ERRORS)
@@ -304,9 +324,9 @@ async def history(me: Me, db: DB, limit: int = Query(default=10, ge=1, le=50)) -
         .order_by(Recommendation.created_at.desc())
         .limit(limit)
     )
-    return [await _out(db, await _expire(db, r)) for r in rows.all()]
+    return [await recommendation_out(db, await _expire(db, r)) for r in rows.all()]
 
 
 @router.get("/{recommendation_id}", response_model=RecommendationOut, responses=ERRORS)
 async def read(recommendation_id: uuid.UUID, me: Me, db: DB) -> RecommendationOut:
-    return await _out(db, await _owned(db, me.user_id, recommendation_id))
+    return await recommendation_out(db, await _owned(db, me.user_id, recommendation_id))

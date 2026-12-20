@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import CatalogueMeal, CatalogueMealItem, DigitalTwin, FoodAlias
-from app.nutrition.calculator import Item, totals
+from app.nutrition.calculator import Item, Total, totals
 from app.nutrition.nutrients import CORE
 from app.nutrition.service import foods_by_id, per_100g
 from app.recommend import dietary
@@ -87,10 +87,14 @@ class CataloguePlanner:
                     meal_id=m.catalogue_meal_id, slug=m.slug or str(m.catalogue_meal_id), name=m.name,
                     name_ar=tags.get("name_ar"), cuisine=m.cuisine, meal_types=tuple(tags.get("meal_types", [])),
                     tags=tuple(tags.get("tags", [])), cost_level=tags.get("cost_level"), reviewed=m.reviewed,
-                    source=m.source, items=tuple(items), totals=totals(calc, CORE),
+                    source=m.source, items=tuple(items), totals=totals(calc, CORE), vitamin_k=vitamin_k(calc),
                 )
             )  # fmt: skip
         return out
+
+
+def vitamin_k(items: Sequence[Item]) -> Total:
+    return totals(items, ("vitamin_k",))["vitamin_k"]
 
 
 def ingredients(candidate: Candidate) -> list[Ingredient]:
@@ -125,14 +129,19 @@ class RuleSafetyChecker:
         kg, error = self.evidence.ask(body)
         studies: list[dict[str, Any]] = []
         study_trace: list[dict[str, Any]] = []
+        labels: list[dict[str, Any]] = []
         if kg is not None and meds:
             try:
                 studies, study_trace = self.evidence.name_studies(items, meds[: checks.MAX_KG_MEDICINES])
+                labels, label_trace = self.evidence.vitamin_k_labels(kg)
+                study_trace = [*study_trace, *label_trace]
             except Exception as exc:
                 kg, error = None, f"The knowledge graph did not answer ({type(exc).__name__})."
         foods = checks.foods_known(items, kg, error)
         allergy = checks.allergies(items, owner, ctx.snapshot, kg, error)
-        medicine = checks.medicines(meds, kg, error, studies)
+        medicine = checks.medicines(
+            meds, kg, error, studies, candidate.vitamin_k, labels, self.dri.label_level("vitamin_k")
+        )
         foods.trace = _trace(kg)  # one graph request answers checks 1-3; its queries are stored once, here
         medicine.trace = _slim(study_trace)
         limits = checks.clinical_limits(ctx.snapshot, candidate.totals, ctx.today, ctx.local_date, self.dri)

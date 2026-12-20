@@ -19,6 +19,7 @@ from app.db.models.recommend import (
     RecommendationEvidence,
     RecommendedItem,
     SafetyCheck,
+    SharingInvite,
     SharingPermission,
 )
 from app.db.models.records import DailyRecord, Drug, FoodItem, Meal, MealAnalysis, Medication
@@ -55,6 +56,7 @@ EXTENSION_TABLES = frozenset(
         "food_portion",
         "food_alias",
         "meal_analysis",
+        "sharing_invite",
     }
 )
 
@@ -65,5 +67,6 @@ __all__ = [
     "Goal", "HealthCondition", "MealAnalysis",
     "HealthProfile", "IdempotencyKey", "Job", "LabResult", "Meal", "MealComparison", "Medication", "Preference",
     "ProfessionalReview", "Recommendation", "RecommendationEvidence", "RecommendedItem", "SafetyCheck",
-    "Session", "SharingPermission", "SimulationRun", "SimulationScenario", "TwinState", "TwinStateSource", "User",
+    "Session", "SharingInvite", "SharingPermission", "SimulationRun", "SimulationScenario", "TwinState",
+    "TwinStateSource", "User",
 ]  # fmt: skip

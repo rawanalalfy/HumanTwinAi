@@ -1,5 +1,6 @@
 """Knowledge graph access for the checks (IKnowledgeEvidenceService): facts, sources and the Cypher actually run."""
 
+import json
 import re
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -10,6 +11,16 @@ from app.safety.checks import Ingredient
 _NAME_QUERY = (
     "MATCH (a:Alias)-[:FOOD_ALIAS]->(n:Food) WHERE a.key IN $keys AND starts_with(n.kind,$prefix) "
     "RETURN DISTINCT n.id AS id, a.key AS key"
+)
+
+_VITAMIN_K_QUERY = (
+    "MATCH (p:Product)-[:HAS_STATEMENT]->(s:Statement) WHERE p.id=$id AND contains(lower(s.text),'vitamin k') "
+    "RETURN s.text AS text, s.details AS source"
+)
+# "The amount of vitamin K in food may affect ...", "a consistent intake of vitamin K": about what is eaten, unlike
+# "vitamin K-dependent clotting factors"
+_ABOUT_DIET = re.compile(
+    r"vitamin k in food|dietary vitamin k|(?:intake|amount) of vitamin k|diet[^.]*vitamin k", re.IGNORECASE
 )
 
 
@@ -69,3 +80,29 @@ class KnowledgeEvidence:
 
         out, trace = self.kg.traced(run)
         return list(out), trace
+
+    def vitamin_k_labels(self, kg: Mapping[str, Any]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        """For each oral medicine with a confirmed product: one label statement that names vitamin K in food."""
+        chosen = [
+            (t["medication"], t["selected_product"]["id"])
+            for t in kg["meal_timing"]
+            if t.get("selected_product") and t["status"] != "ROUTE_NOT_SUPPORTED_FOR_MEAL_TIMING"
+        ]
+        if not chosen:
+            return [], []
+
+        def run() -> list[dict[str, Any]]:
+            out = []
+            for name, product in chosen:
+                rows = [
+                    r for r in self.kg.graph.query(_VITAMIN_K_QUERY, {"id": product}) if _ABOUT_DIET.search(r["text"])
+                ]
+                if rows:
+                    best = min(rows, key=lambda r: ("in food" not in r["text"], len(r["text"]), r["text"]))
+                    source = best["source"]
+                    details = json.loads(source) if isinstance(source, str) else source
+                    out.append({"medication": name, "text": best["text"], "source_url": details["source_url"]})
+            return out
+
+        found, trace = self.kg.traced(run)
+        return list(found), trace

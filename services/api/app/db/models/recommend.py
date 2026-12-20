@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, Index, Integer, String, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -105,27 +105,60 @@ class Feedback(Timestamps, Base):
 
 
 class Dietitian(Timestamps, Base):
+    """The professional side of an account with role "dietitian" (INC-07)."""
+
     __tablename__ = "dietitian"
 
     dietitian_id: Mapped[uuid_pk]
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.user_id", ondelete="CASCADE"), unique=True)
     name: Mapped[str] = mapped_column(String(200))
     email: Mapped[str] = mapped_column(String(320), unique=True)
     license_number: Mapped[str | None] = mapped_column(String(100))  # not verified in the prototype (D43)
 
 
+class SharingInvite(Base):
+    """A one-time code the user hands to a dietitian. It works only for the email address it was made for."""
+
+    __tablename__ = "sharing_invite"
+
+    invite_id: Mapped[uuid_pk]
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.user_id", ondelete="CASCADE"), index=True)
+    email: Mapped[str] = mapped_column(String(320))
+    code: Mapped[str] = mapped_column(String(20), unique=True)
+    scopes: Mapped[list[str]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class SharingPermission(Timestamps, Base):
+    """What one dietitian may read. Changing the choice ends this row and starts a new one, so the history stays."""
+
     __tablename__ = "sharing_permission"
-    __table_args__ = (one_of("status", SHARING_STATUSES),)
+    __table_args__ = (
+        one_of("status", SHARING_STATUSES),
+        Index(
+            "uq_sharing_permission_active", "user_id", "dietitian_id", unique=True,
+            postgresql_where=text("status = 'active'"),
+        ),
+    )  # fmt: skip
 
     permission_id: Mapped[uuid_pk]
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.user_id", ondelete="CASCADE"), index=True)
-    dietitian_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("dietitian.dietitian_id", ondelete="CASCADE"))
+    dietitian_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("dietitian.dietitian_id", ondelete="CASCADE"), index=True
+    )
     status: Mapped[str] = mapped_column(String(20), default="active")
+    scopes: Mapped[list[str]] = mapped_column(JSONB, server_default="[]")  # an old row shares nothing
     granted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class ProfessionalReview(Base):
+    """One decision per recommendation (FR37). The reviewer's name is copied here, so the decision stays readable after
+    the sharing ends or the dietitian closes the account."""
+
     __tablename__ = "professional_review"
     __table_args__ = (one_of("decision", REVIEW_DECISIONS),)
 
@@ -133,8 +166,18 @@ class ProfessionalReview(Base):
     recommendation_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("recommendation.recommendation_id", ondelete="CASCADE"), unique=True
     )
-    dietitian_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("dietitian.dietitian_id"))
-    permission_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sharing_permission.permission_id"))
+    dietitian_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("dietitian.dietitian_id", ondelete="SET NULL"), index=True
+    )
+    permission_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("sharing_permission.permission_id", ondelete="SET NULL")
+    )
+    reviewer_name: Mapped[str] = mapped_column(String(200), server_default="")
+    reviewer_license: Mapped[str | None] = mapped_column(String(100))
     decision: Mapped[str] = mapped_column(String(20))
     reason: Mapped[str] = mapped_column(Text)
     reviewed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # "revise" only: the new suggestion, which passed every check on its own
+    revised_recommendation_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("recommendation.recommendation_id", ondelete="SET NULL")
+    )

@@ -12,6 +12,7 @@ from typing import Any
 
 VALUES_FILE = "dri_reference_values.csv"
 EER_FILE = "dri_eer_adults.csv"
+LABEL_FILE = "food_label_levels.csv"
 EER_MIN_AGE = 19
 
 
@@ -37,6 +38,25 @@ class Reference:
 
 
 @dataclass(frozen=True)
+class LabelLevel:
+    """What a food label calls "high": a share of the Daily Value. Not a Dietary Reference Intake."""
+
+    nutrient: str
+    daily_value: float
+    high_percent: float
+    unit: str
+    name: str
+    url: str
+
+    @property
+    def high(self) -> float:
+        return self.daily_value * self.high_percent / 100
+
+    def source(self) -> dict[str, str]:
+        return {"name": self.name, "url": self.url}
+
+
+@dataclass(frozen=True)
 class EnergyEquation:
     sex: str
     activity: str
@@ -59,6 +79,10 @@ class EnergyEquation:
 class Dri:
     values: tuple[Reference, ...]
     equations: tuple[EnergyEquation, ...]
+    label_levels: tuple[LabelLevel, ...] = ()
+
+    def label_level(self, nutrient: str) -> LabelLevel | None:
+        return next((x for x in self.label_levels if x.nutrient == nutrient), None)
 
     def find(self, nutrient: str, kind: str, age: int | None, sex: str | None) -> Reference | None:
         """The row for this person, or None. Without a recorded male/female sex a row is used only when both agree."""
@@ -120,7 +144,14 @@ def load(folder: Path) -> Dri:
             )
             for r in csv.DictReader(f)
         )  # fmt: skip
-    return Dri(values, equations)
+    with (folder / LABEL_FILE).open(encoding="utf-8", newline="") as f:
+        levels = tuple(
+            LabelLevel(
+                r["nutrient"], float(r["daily_value"]), float(r["high_percent"]), r["unit"], r["source"], r["url"]
+            )
+            for r in csv.DictReader(f)
+        )
+    return Dri(values, equations, levels)
 
 
 @lru_cache

@@ -22,7 +22,13 @@ from app.nutrition.intake import current_meals, day_totals, items_by_meal
 from app.nutrition.nutrients import CORE
 from app.nutrition.service import foods_by_id, per_100g
 from app.recommend.interfaces import Candidate, CandidateItem, Context
-from app.recommend.roles import CataloguePlanner, PreferenceRules, RuleSafetyChecker, recent_lifestyle_days
+from app.recommend.roles import (
+    CataloguePlanner,
+    PreferenceRules,
+    RuleSafetyChecker,
+    recent_lifestyle_days,
+    vitamin_k,
+)
 from app.recommend.service import load_context
 from app.safety.checks import Check
 from app.safety.dri import age_on, get_dri
@@ -80,6 +86,7 @@ async def _logged(db: AsyncSession, meal: Meal, catalogue: list[Candidate]) -> t
         meal_id=meal.meal_id, slug=str(meal.meal_id), name=f"Your {MEAL_WORD.get(meal.meal_type, 'meal')}{day}",
         name_ar=None, cuisine=None, meal_types=(meal.meal_type,) if meal.meal_type else (), tags=(), cost_level=None,
         reviewed=True, source="your log", items=tuple(items), totals=totals(calc, CORE),
+        vitamin_k=vitamin_k(calc),
     ), calc  # fmt: skip
 
 
