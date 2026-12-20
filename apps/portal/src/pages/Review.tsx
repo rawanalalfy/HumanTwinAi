@@ -26,7 +26,7 @@ function Meal({ rec }: { rec: Recommendation }) {
         ))}
       </ul>
       <p>
-        {['energy_kcal', 'protein_g', 'carbohydrate_g', 'fat_g', 'sodium_mg'].map((k) => (
+        {['energy_kcal', 'protein', 'carbohydrate', 'fat', 'sodium'].map((k) => (
           <span key={k} style={{ marginRight: 16 }}>
             {pick(n, k)?.label ?? k}: <strong>{amount(pick(n, k))}</strong>
           </span>

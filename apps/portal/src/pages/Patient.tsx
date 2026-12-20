@@ -83,7 +83,7 @@ function Meals({ id }: { id: string }) {
             </td>
             <td>{m.items.map((i) => `${i.name.split(',').slice(0, 2).join(',')} (${i.grams} g)`).join('; ')}</td>
             <td>{amount(pick(m.totals.nutrients, 'energy_kcal'))}</td>
-            <td>{amount(pick(m.totals.nutrients, 'sodium_mg'))}</td>
+            <td>{amount(pick(m.totals.nutrients, 'sodium'))}</td>
           </tr>
         ))}
       </tbody>

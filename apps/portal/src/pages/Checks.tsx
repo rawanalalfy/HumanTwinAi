@@ -6,6 +6,7 @@ export const CHECK: Record<string, string> = {
   medicines: 'Medicines',
   nutrients_known: 'Nutrients known',
   clinical_limits: 'Daily limits',
+  twin_version: 'Twin version',
 };
 export const RESULT: Record<string, string> = {
   PASSED: 'Passed',
