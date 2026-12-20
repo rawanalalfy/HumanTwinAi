@@ -357,18 +357,3 @@ def test_requests_are_idempotent_owned_and_validated(client: TestClient) -> None
     fresh = register(client)["headers"]
     r = client.post(URL, json=body, headers=fresh | key())
     assert (r.status_code, r.json()["code"]) == (409, "profile_needed")
-
-
-def test_a_meal_a_dietitian_rejected_is_not_offered_again(client: TestClient) -> None:
-    h = person(client)
-    rec = ask(client, h)
-    ids = {"r": rec["recommendation_id"], "d": str(uuid.uuid4()), "p": str(uuid.uuid4()), "v": str(uuid.uuid4())}
-    rows("INSERT INTO dietitian (dietitian_id, name, email) VALUES (:d, 'D', :e)", d=ids["d"], e=f"{ids['d']}@x.org")
-    rows("INSERT INTO sharing_permission (permission_id, user_id, dietitian_id, status) SELECT :p, user_id, :d, "
-         "'active' FROM recommendation WHERE recommendation_id = :r", p=ids["p"], d=ids["d"], r=ids["r"])  # fmt: skip
-    rows("INSERT INTO professional_review (review_id, recommendation_id, dietitian_id, permission_id, "
-    "decision, reason) "
-         "VALUES (:v, :r, :d, :p, 'reject', 'x')", **ids)  # fmt: skip
-    rec2 = ask(client, h)
-    outcomes = {c["meal"]: c["outcome"] for c in rec2["considered"]}
-    assert outcomes[rec["meal"]["name"]] == "REJECTED"

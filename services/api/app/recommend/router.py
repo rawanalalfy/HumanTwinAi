@@ -181,6 +181,14 @@ def _rule_text(rule: str | None) -> str | None:
     return text
 
 
+def check_out(c: dict[str, Any]) -> CheckOut:
+    """`c` is a stored check: as_dict() with the number of queries in `trace`."""
+    return CheckOut(
+        **{k: c[k] for k in ("check_type", "result", "rule", "sources")}, text=" ".join([c["text"], *c["notes"]]),
+        rule_text=_rule_text(c["rule"]), queries_run=c["trace"],
+    )  # fmt: skip
+
+
 async def recommendation_out(db: AsyncSession, rec: Recommendation) -> RecommendationOut:
     version = await db.scalar(select(TwinState.version).where(TwinState.state_id == rec.state_id))
     result: dict[str, Any] = (
@@ -205,9 +213,7 @@ async def recommendation_out(db: AsyncSession, rec: Recommendation) -> Recommend
         review=ReviewOut.model_validate(review, from_attributes=True) if review else None,
         meal=result.get("meal"), checked_meal=result.get("checked_meal"),
         checks=[
-            CheckOut(**{k: c[k] for k in ("check_type", "result", "rule", "sources")},
-                     text=" ".join([c["text"], *c["notes"]]), rule_text=_rule_text(c["rule"]), queries_run=c["trace"])
-            for c in used.get("shown_checks", [])
+            check_out(c) for c in used.get("shown_checks", [])
         ],
         reasons=result.get("reasons", []), limitations=result.get("limitations", []),
         references=result.get("references", []), timing=result.get("timing", []),

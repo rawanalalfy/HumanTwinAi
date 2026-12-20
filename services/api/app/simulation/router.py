@@ -21,7 +21,7 @@ from app.core.config import get_settings
 from app.db.models import CatalogueMeal, DailyRecord, MealComparison, SimulationRun, SimulationScenario
 from app.jobs import queue
 from app.nutrition.schemas import NutrientOut
-from app.recommend.router import CheckOut, CitedSourceOut, SuggestedItemOut, _day, _rule_text
+from app.recommend.router import CheckOut, CitedSourceOut, SuggestedItemOut, _day, check_out
 from app.simulation.cards import card
 from app.simulation.service import own_meal, versions
 from app.simulation.weight_effect import HORIZON_DAYS, against_measurements
@@ -257,12 +257,7 @@ def _model(run: SimulationRun, assumptions: list[str]) -> ModelOut:
 
 
 def _meal(raw: dict[str, Any]) -> SimMealOut:
-    checks = [
-        CheckOut(**{k: c[k] for k in ("check_type", "result", "rule", "sources")},
-                 text=" ".join([c["text"], *c["notes"]]), rule_text=_rule_text(c["rule"]), queries_run=c["trace"])
-        for c in raw["checks"]
-    ]  # fmt: skip
-    return SimMealOut(**{**raw, "checks": checks})
+    return SimMealOut(**{**raw, "checks": [check_out(c) for c in raw["checks"]]})
 
 
 def _day_out(run: SimulationRun) -> DayEffectOut:

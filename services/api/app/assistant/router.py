@@ -6,9 +6,12 @@ from typing import Any, Literal
 from fastapi import APIRouter
 from pydantic import AwareDatetime, BaseModel, Field, TypeAdapter, ValidationError
 
+from app.assistant.chat import ChatOut, reply
+from app.assistant.quick_add import language_of
 from app.assistant.understand import understand
+from app.assistant.urgent import urgent
 from app.auth import ratelimit
-from app.auth.deps import Me
+from app.auth.deps import DB, Me
 from app.common.errors import ApiError, ErrorBody
 from app.records.daily import RecordIn
 
@@ -39,6 +42,10 @@ async def quick_add(body: QuickAddIn, me: Me) -> QuickAddOut:
     if abs(body.local_time - datetime.now(UTC)) > timedelta(days=1):
         raise ApiError(422, "validation_error", "The device clock differs too much from the server.", "local_time")
     await ratelimit.limit_quick_add(me.user_id)
+    if (warning := urgent(body.text)) is not None:
+        return QuickAddOut(
+            language=language_of(body.text), records=[], hint=None, read_by="rules", message=warning
+        )  # fmt: skip
     found = await understand(body.text, body.local_time)
     try:
         records = _RECORDS.validate_python(found.records)
@@ -48,3 +55,13 @@ async def quick_add(body: QuickAddIn, me: Me) -> QuickAddOut:
     return QuickAddOut(
         language=found.language, records=records, hint=found.hint, read_by=found.read_by, message=found.reason
     )
+
+
+@router.post("/chat", response_model=ChatOut, responses=ERRORS)
+async def chat(body: QuickAddIn, me: Me, db: DB) -> ChatOut:
+    """Answer one message. Saves nothing: it returns a proposal, a check result or the screen to open, and the app
+    saves through the ordinary endpoints once the user agrees. The message is neither stored nor logged."""
+    if abs(body.local_time - datetime.now(UTC)) > timedelta(days=1):
+        raise ApiError(422, "validation_error", "The device clock differs too much from the server.", "local_time")
+    await ratelimit.limit_quick_add(me.user_id)
+    return await reply(db, me.user_id, body.text, body.local_time)

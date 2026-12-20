@@ -68,6 +68,8 @@ def downgrade() -> None:
     op.create_foreign_key(op.f('fk_professional_review_dietitian_id_dietitian'), 'professional_review', 'dietitian', ['dietitian_id'], ['dietitian_id'])
     op.create_foreign_key(op.f('fk_professional_review_permission_id_sharing_permission'), 'professional_review', 'sharing_permission', ['permission_id'], ['permission_id'])
     op.drop_index(op.f('ix_professional_review_dietitian_id'), table_name='professional_review')
+    # The older schema cannot hold a decision whose dietitian account was removed; it keeps the others
+    op.execute("DELETE FROM professional_review WHERE dietitian_id IS NULL OR permission_id IS NULL")
     op.alter_column('professional_review', 'permission_id',
                existing_type=sa.UUID(),
                nullable=False)
