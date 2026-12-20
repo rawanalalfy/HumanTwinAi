@@ -19,6 +19,7 @@ jest.mock('react-native-reanimated', () => ({
   useAnimatedStyle: (style: () => object) => style(),
   withTiming: (value: number) => value, // the native part is not there in tests
 }));
+jest.mock('@/components/BodyTwin', () => ({ BodyTwin: () => null })); // tested in body.test.tsx
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: jest.fn() }),
   useLocalSearchParams: () => mockParams,
