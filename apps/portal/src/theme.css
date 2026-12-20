@@ -1,0 +1,309 @@
+/* Clinical Teal, the same tokens as the app (apps/mobile/src/theme/tokens.ts). Fonts are served from this site. */
+@font-face {
+  font-family: Inter;
+  font-weight: 400;
+  src: url('/fonts/Inter_400Regular.ttf');
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 500;
+  src: url('/fonts/Inter_500Medium.ttf');
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  font-weight: 600;
+  src: url('/fonts/Inter_600SemiBold.ttf');
+  font-display: swap;
+}
+@font-face {
+  font-family: Sora;
+  font-weight: 600;
+  src: url('/fonts/Sora_600SemiBold.ttf');
+  font-display: swap;
+}
+
+:root {
+  --bg: #f4f8fa;
+  --surface: #ffffff;
+  --surface-alt: #e2f0f3;
+  --ink: #0b3a47;
+  --ink-soft: #5e7f89;
+  --twin: #14a3a0;
+  --food: #7dc57a;
+  --safety: #e9805c;
+  --safety-soft: #fce6d8;
+  --border: #d5e4e8;
+  --radius: 16px;
+  font-family: Inter, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+h1,
+h2,
+h3 {
+  font-family: Sora, Inter, sans-serif;
+  font-weight: 600;
+  margin: 0;
+}
+h1 {
+  font-size: 28px;
+}
+h2 {
+  font-size: 20px;
+}
+h3 {
+  font-size: 16px;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--twin);
+}
+.muted {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  font-family: Sora, sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.brand span {
+  color: var(--twin);
+}
+.top nav {
+  display: flex;
+  gap: 4px;
+  margin-left: 24px;
+}
+.top nav a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.top nav a[aria-current='page'] {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+.top .who {
+  margin-left: auto;
+  text-align: right;
+}
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px;
+  display: grid;
+  gap: 20px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  display: grid;
+  gap: 12px;
+}
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.spread {
+  justify-content: space-between;
+}
+.stack {
+  display: grid;
+  gap: 8px;
+}
+
+button,
+.button {
+  font: inherit;
+  font-weight: 600;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 18px;
+  min-height: 44px;
+  background: var(--twin);
+  color: white;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+button.secondary {
+  background: var(--surface-alt);
+  color: var(--twin);
+}
+button.quiet {
+  background: transparent;
+  color: var(--twin);
+  padding: 11px 8px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--twin);
+  outline-offset: 2px;
+}
+
+label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg);
+  color: var(--ink-soft);
+}
+.pill.ok {
+  background: var(--surface-alt);
+  color: var(--twin);
+}
+.pill.warn {
+  background: var(--safety-soft);
+  color: #a44a28;
+}
+.notice {
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.notice.warn {
+  background: var(--safety-soft);
+}
+.error {
+  color: #a44a28;
+  font-size: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+th,
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--twin);
+}
+.choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.choices label {
+  flex-direction: row;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+}
+.choices label:has(input:checked) {
+  border-color: var(--twin);
+  background: var(--surface-alt);
+}
+.choices input {
+  min-height: 0;
+}
+.signin {
+  max-width: 440px;
+  margin: 64px auto;
+}

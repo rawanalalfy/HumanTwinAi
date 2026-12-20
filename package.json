@@ -7,6 +7,7 @@
   ],
   "scripts": {
     "generate:api": "bash scripts/generate_api_client.sh",
-    "mobile": "npm --workspace mobile run start"
+    "mobile": "npm --workspace mobile run start",
+    "portal": "npm --workspace portal run dev"
   }
 }
