@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { Button, Notice } from '@/components/form';
 import { LabelCard, MedicationForm, statusPill } from '@/components/medication';
-import { Card, Page, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { useCorrectMedication, useMedication } from '@/lib/queries';
 
 export default function MedicationScreen() {
@@ -13,7 +13,12 @@ export default function MedicationScreen() {
   const correct = useCorrectMedication();
   const [editing, setEditing] = useState(false);
 
-  if (med.isLoading) return <Page intro="Loading…" />;
+  if (med.isLoading)
+    return (
+      <Page>
+        <Skeleton rows={4} />
+      </Page>
+    );
   if (!med.data) return <Page intro={med.error?.message ?? 'Not found.'} />;
   const m = med.data;
 

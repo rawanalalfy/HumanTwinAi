@@ -1,5 +1,14 @@
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View, type TextProps, type ViewProps } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type TextProps,
+  type ViewProps,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, radius, shadow, space, type } from '@/theme/tokens';
@@ -48,6 +57,41 @@ export function Card({ style, children, ...rest }: ViewProps) {
   );
 }
 
+/**
+ * Grey bars in the shape of what is coming, so a screen does not jump when it arrives. It pulses gently unless the
+ * phone asks for reduced motion, and a screen reader hears "Loading".
+ */
+export function Skeleton({ rows = 3, testID = 'skeleton' }: { rows?: number; testID?: string }) {
+  const [pulse] = useState(() => new Animated.Value(0.55));
+  useEffect(() => {
+    let loop: Animated.CompositeAnimation | null = null;
+    AccessibilityInfo.isReduceMotionEnabled().then((still) => {
+      if (still) return;
+      loop = Animated.loop(
+        Animated.sequence([
+          Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+          Animated.timing(pulse, { toValue: 0.55, duration: 700, useNativeDriver: true }),
+        ]),
+      );
+      loop.start();
+    });
+    return () => loop?.stop();
+  }, [pulse]);
+  return (
+    <Animated.View
+      testID={testID}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel="Loading"
+      style={[styles.card, { gap: space.sm, opacity: pulse }]}>
+      <View style={[styles.bone, { width: '45%', height: 18 }]} />
+      {Array.from({ length: rows }, (_, i) => (
+        <View key={i} style={[styles.bone, { width: i === rows - 1 ? '60%' : '100%' }]} />
+      ))}
+    </Animated.View>
+  );
+}
+
 /** Placeholder for a screen that later increments build. Says what will come, not invented content. */
 export function ComingSoon({ what, increment }: { what: string; increment: string }) {
   return (
@@ -59,9 +103,10 @@ export function ComingSoon({ what, increment }: { what: string; increment: strin
 }
 
 const styles = StyleSheet.create({
+  bone: { height: 14, borderRadius: 7, backgroundColor: colors.surfaceAlt },
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: space.md, paddingBottom: space.xxl, gap: space.xs },
-  wordmark: { color: colors.twin, letterSpacing: 1, textTransform: 'uppercase' },
+  wordmark: { color: colors.twinText, letterSpacing: 1, textTransform: 'uppercase' },
   body: { marginTop: space.md, gap: space.md },
   card: { backgroundColor: colors.surface, borderRadius: radius.card, padding: space.md, gap: space.sm, ...shadow },
   dashed: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.twin, shadowOpacity: 0, elevation: 0 },

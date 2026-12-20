@@ -1,0 +1,12 @@
+# Ask for a meal. Allergies were skipped, so they are unknown: the app must ask for them, never release a meal.
+appId: host.exp.Exponent
+---
+- tapOn: "Suggest"
+- tapOn:
+    id: "ask"
+- extendedWaitUntil:
+    notVisible:
+      id: "working"
+    timeout: 70000
+- assertVisible: ".*Blank means unknown, not .none.*"
+- assertNotVisible: ".*\\bsafe\\b.*"

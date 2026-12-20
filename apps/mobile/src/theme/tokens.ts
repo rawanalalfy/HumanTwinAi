@@ -7,10 +7,12 @@ export const colors = {
   surface: '#FFFFFF', // cards
   surfaceAlt: '#E2F0F3', // Ice: secondary surfaces, chips
   ink: '#0B3A47', // Deep Ocean: headlines, primary text
-  inkSoft: '#5E7F89', // secondary text
-  twin: '#14A3A0', // Twin Teal: the twin, AI, primary actions
+  inkSoft: '#526E77', // secondary text (5.1:1 on Mist; the first #5E7F89 was 4.0:1, below WCAG AA)
+  twin: '#14A3A0', // Twin Teal: the twin, AI; shapes, fills, borders and icons (3.1:1, too light for text)
+  twinText: '#0E7573', // Twin Teal for text and the primary button: 4.7:1 or more on every surface, white on it 5.5:1
   food: '#7DC57A', // Fresh Green: food and nutrition accents
-  safety: '#E9805C', // Apricot: safety only (blocked, warnings)
+  safety: '#E9805C', // Apricot: safety only (blocked, warnings); shapes and borders
+  safetyText: '#9A543D', // Apricot for text and icons: 4.7:1 on Peach, 5.7:1 on white
   safetySoft: '#FCE6D8', // Peach: background of warnings
   grey: '#8A9BA1',
   border: '#D5E4E8',

@@ -231,6 +231,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  boxOn: { borderColor: colors.twin, backgroundColor: colors.twin },
+  boxOn: { borderColor: colors.twinText, backgroundColor: colors.twinText },
   tick: { color: colors.surface, fontFamily: fonts.bodySemi, lineHeight: 18 },
 });

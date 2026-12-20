@@ -190,5 +190,5 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  chipOn: { backgroundColor: colors.twin, borderColor: colors.twin },
+  chipOn: { backgroundColor: colors.twinText, borderColor: colors.twinText },
 });

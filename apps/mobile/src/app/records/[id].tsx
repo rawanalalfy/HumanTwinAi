@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Button, FormError, Notice, SavedNote } from '@/components/form';
 import { SourceLink, StatusPill } from '@/components/meal';
 import { RecordForm } from '@/components/records';
-import { Card, Page, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { useCorrectRecord, useDailyRecord, useDeleteRecord, useIdempotencyKey } from '@/lib/queries';
 import { draftFromRecord, estimateLine, recordTitle, recordValue } from '@/lib/records';
 import { colors, space } from '@/theme/tokens';
@@ -21,7 +21,12 @@ export default function RecordScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [version, setVersion] = useState<number | null | undefined>(undefined);
 
-  if (record.isLoading) return <Page intro="Loading…" />;
+  if (record.isLoading)
+    return (
+      <Page>
+        <Skeleton rows={4} />
+      </Page>
+    );
   if (!record.data) return <Page intro={record.error?.message ?? 'Not found.'} />;
   const r = record.data;
 
@@ -73,7 +78,7 @@ export default function RecordScreen() {
           <Txt variant="heading">History</Txt>
           {r.history.map((h) => (
             <View key={h.record_id} style={{ gap: 2, paddingVertical: space.xs }}>
-              <Txt variant="bodySmall" style={{ color: h.record_id === r.record_id ? colors.twin : colors.ink }}>
+              <Txt variant="bodySmall" style={{ color: h.record_id === r.record_id ? colors.twinText : colors.ink }}>
                 {recordValue(h)} · {h.status}
               </Txt>
               <Txt variant="caption">Entered {new Date(h.entry_time).toLocaleString()}</Txt>

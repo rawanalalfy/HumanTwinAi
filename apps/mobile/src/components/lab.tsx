@@ -604,7 +604,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  timeOn: { backgroundColor: colors.twin, borderColor: colors.twin },
+  timeOn: { backgroundColor: colors.twinText, borderColor: colors.twinText },
   timeTextOn: { color: colors.surface, fontFamily: fonts.bodySemi },
   gauge: { gap: space.xs, paddingTop: 6 },
   gaugeTrack: { flexDirection: 'row', height: 14, borderRadius: 7, overflow: 'hidden', gap: 2 },

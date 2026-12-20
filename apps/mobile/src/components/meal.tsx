@@ -167,7 +167,7 @@ export function FoodSearch({ onPick }: { onPick: (hit: FoodHit) => void }) {
               {h.name}
             </Txt>
             {h.matched_alias && h.matched_alias.toLowerCase() !== h.name.toLowerCase() ? (
-              <Txt variant="caption" style={{ color: colors.twin }}>
+              <Txt variant="caption" style={{ color: colors.twinText }}>
                 {h.matched_alias}
               </Txt>
             ) : null}
@@ -400,7 +400,7 @@ export function MealForm({
 export function SourceLink({ url, label }: { url: string; label: string }) {
   return (
     <Pressable accessibilityRole="link" onPress={() => Linking.openURL(url)} style={{ minHeight: 32 }}>
-      <Txt variant="caption" style={{ color: colors.twin }}>
+      <Txt variant="caption" style={{ color: colors.twinText }}>
         {label} ↗
       </Txt>
     </Pressable>

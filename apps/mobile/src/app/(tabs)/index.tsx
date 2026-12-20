@@ -5,7 +5,7 @@ import { ApiStatusCard } from '@/components/ApiStatusCard';
 import { Button, Pill } from '@/components/form';
 import { TotalsSummary } from '@/components/meal';
 import { QuickAdd, RecordRow } from '@/components/records';
-import { Card, Screen, Txt } from '@/components/ui';
+import { Card, Screen, Skeleton, Txt } from '@/components/ui';
 import { useHealth } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { localDate } from '@/lib/meals';
@@ -43,7 +43,7 @@ function TwinCard() {
       )}
       <Link href="/twin/history" asChild>
         <Pressable accessibilityRole="link" style={{ minHeight: minTouch, justifyContent: 'center' }}>
-          <Txt variant="body" style={{ color: colors.twin }}>
+          <Txt variant="body" style={{ color: colors.twinText }}>
             Twin history →
           </Txt>
         </Pressable>
@@ -60,7 +60,7 @@ function TodayTotals() {
   return (
     <Card testID="today-totals">
       <Txt variant="heading">Eaten today</Txt>
-      {days.isLoading ? <Txt variant="bodySmall">Loading…</Txt> : null}
+      {days.isLoading ? <Skeleton /> : null}
       {days.data && !day ? <Txt variant="bodySmall">No meals entered today.</Txt> : null}
       {day ? (
         <>
@@ -127,7 +127,7 @@ export default function TodayScreen() {
       />
       <Link href="/connection" asChild>
         <Pressable accessibilityRole="link" style={{ minHeight: minTouch, justifyContent: 'center' }}>
-          <Txt variant="body" style={{ color: colors.twin }}>
+          <Txt variant="body" style={{ color: colors.twinText }}>
             See service details →
           </Txt>
         </Pressable>

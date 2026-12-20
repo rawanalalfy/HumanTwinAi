@@ -1,0 +1,13 @@
+# The 3D twin: the meal logged today lights the stomach; legs have no records and say so.
+appId: host.exp.Exponent
+---
+- tapOn: "Twin Lab"
+- assertVisible:
+    id: "body-twin"
+- tapOn:
+    id: "part-torso"
+- assertVisible: "1 meal logged today"
+- tapOn:
+    id: "part-legs"
+- assertVisible: "Steps: not recorded this week"
+- assertVisible: "Not recorded"

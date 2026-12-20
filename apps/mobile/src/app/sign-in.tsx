@@ -50,7 +50,7 @@ export default function SignInScreen() {
       <Button testID="sign-in" title="Sign in" onPress={submit} busy={busy} disabled={!email || !password} />
       <Link href="/sign-up" asChild>
         <Pressable accessibilityRole="link" style={{ minHeight: minTouch, justifyContent: 'center' }}>
-          <Txt variant="body" style={{ color: colors.twin }}>
+          <Txt variant="body" style={{ color: colors.twinText }}>
             New here? Create an account
           </Txt>
         </Pressable>

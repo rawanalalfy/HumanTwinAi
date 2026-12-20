@@ -153,7 +153,7 @@ export function VersionCard({ version, current }: { version: TwinVersion; curren
         <View style={styles.links}>
           {[...links.entries()].map(([k, l]) => (
             <Pressable key={k} accessibilityRole="link" onPress={() => router.push(l.href)} style={styles.link}>
-              <Txt variant="caption" style={{ color: colors.twin }}>
+              <Txt variant="caption" style={{ color: colors.twinText }}>
                 {l.label} →
               </Txt>
             </Pressable>
@@ -167,7 +167,7 @@ export function VersionCard({ version, current }: { version: TwinVersion; curren
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   current: {
-    color: colors.twin,
+    color: colors.twinText,
     backgroundColor: colors.surfaceAlt,
     paddingHorizontal: space.sm,
     borderRadius: radius.chip,

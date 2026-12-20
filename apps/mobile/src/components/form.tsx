@@ -1,9 +1,10 @@
 /** Form building blocks: buttons, fields, chips, rows and notices (docs/plan/08_UX_UI_GUIDELINES.md). */
 import { ChevronRight, X } from 'lucide-react-native';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Txt } from '@/components/ui';
+import { haptic } from '@/lib/haptics';
 import { colors, fonts, minTouch, radius, space } from '@/theme/tokens';
 
 export function Button({
@@ -45,7 +46,7 @@ export function Button({
           variant="body"
           style={[
             styles.buttonText,
-            { color: kind === 'primary' ? colors.surface : kind === 'danger' ? colors.ink : colors.twin },
+            { color: kind === 'primary' ? colors.surface : kind === 'danger' ? colors.ink : colors.twinText },
           ]}>
           {title}
         </Txt>
@@ -173,7 +174,7 @@ export function ChipInput({
               <View style={{ flex: 1 }}>
                 <Txt variant="body">{item}</Txt>
                 {note ? (
-                  <Txt variant="caption" style={note.warn ? { color: colors.safety } : undefined}>
+                  <Txt variant="caption" style={note.warn ? { color: colors.safetyText } : undefined}>
                     {note.text}
                   </Txt>
                 ) : null}
@@ -218,7 +219,7 @@ export function Row({
 /** A status chip. `tone` follows the palette: teal for the twin/OK, apricot for unresolved, grey for unknown. */
 export function Pill({ text, tone = 'neutral' }: { text: string; tone?: 'ok' | 'warn' | 'neutral' }) {
   const bg = tone === 'ok' ? colors.surfaceAlt : tone === 'warn' ? colors.safetySoft : colors.bg;
-  const fg = tone === 'ok' ? colors.twin : tone === 'warn' ? colors.safety : colors.inkSoft;
+  const fg = tone === 'ok' ? colors.twinText : tone === 'warn' ? colors.safetyText : colors.inkSoft;
   return (
     <View style={[styles.pill, { backgroundColor: bg }]}>
       <Txt variant="caption" style={{ color: fg, fontFamily: fonts.bodySemi }}>
@@ -237,6 +238,9 @@ export function Notice({ children, tone = 'info' }: { children: ReactNode; tone?
 }
 
 export function FormError({ message }: { message?: string | null }) {
+  useEffect(() => {
+    if (message) haptic.problem();
+  }, [message]);
   if (!message) return null;
   return (
     <Txt variant="bodySmall" style={styles.error} accessibilityLiveRegion="polite" accessibilityRole="alert">
@@ -247,9 +251,12 @@ export function FormError({ message }: { message?: string | null }) {
 
 /** After a save: which twin version it created, or that nothing changed (a replay makes no version). */
 export function SavedNote({ version }: { version: number | null | undefined }) {
+  useEffect(() => {
+    if (version !== undefined) haptic.saved();
+  }, [version]);
   if (version === undefined) return null;
   return (
-    <Txt variant="bodySmall" testID="saved-note" accessibilityLiveRegion="polite" style={{ color: colors.twin }}>
+    <Txt variant="bodySmall" testID="saved-note" accessibilityLiveRegion="polite" style={{ color: colors.twinText }}>
       {version === null ? 'Saved. Nothing changed, so no new twin version.' : `Saved. Twin version ${version} created.`}
     </Txt>
   );
@@ -280,7 +287,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  primary: { backgroundColor: colors.twin },
+  primary: { backgroundColor: colors.twinText },
   secondary: { backgroundColor: colors.surfaceAlt },
   quiet: { backgroundColor: 'transparent' },
   danger: { backgroundColor: colors.safetySoft, borderWidth: 1, borderColor: colors.safety }, // ink text: readable
@@ -301,7 +308,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   inputError: { borderColor: colors.safety },
-  error: { color: colors.safety },
+  error: { color: colors.safetyText },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: {
     minHeight: minTouch,
@@ -312,7 +319,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     justifyContent: 'center',
   },
-  chipOn: { backgroundColor: colors.twin, borderColor: colors.twin },
+  chipOn: { backgroundColor: colors.twinText, borderColor: colors.twinText },
   chipText: { color: colors.ink },
   chipTextOn: { color: colors.surface, fontFamily: fonts.bodySemi },
   addRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },

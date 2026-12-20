@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Field, FormError, Notice } from '@/components/form';
-import { Card, Screen, Txt } from '@/components/ui';
+import { Card, Page, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { space } from '@/theme/tokens';
 
@@ -34,7 +34,7 @@ export default function DeleteAccountScreen() {
   };
 
   return (
-    <Screen title="Delete my account" subtitle="This cannot be undone. There is no backup to bring it back.">
+    <Page intro="This cannot be undone. There is no backup to bring it back.">
       <Card style={{ gap: space.sm }}>
         <Txt variant="heading">What is deleted</Txt>
         {GOES.map((g) => (
@@ -73,6 +73,6 @@ export default function DeleteAccountScreen() {
         disabled={!ready}
       />
       <Button title="Read the privacy notice" kind="quiet" onPress={() => router.push('/privacy')} />
-    </Screen>
+    </Page>
   );
 }

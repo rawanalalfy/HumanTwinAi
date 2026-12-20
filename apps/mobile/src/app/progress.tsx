@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { DayBars, WeightChart } from '@/components/charts';
 import { Button, Choice, FormError, Notice } from '@/components/form';
 import { SourceLink, TotalsSummary } from '@/components/meal';
-import { Card, Page, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { findNutrient, localDate } from '@/lib/meals';
 import { useProgress } from '@/lib/queries';
 import { describeAverage, describeTarget, formatMinutes } from '@/lib/records';
@@ -62,7 +62,7 @@ export default function ProgressScreen() {
         value={span}
         onChange={(v) => v && setSpan(v)}
       />
-      {progress.isLoading ? <Txt variant="bodySmall">Loading…</Txt> : null}
+      {progress.isLoading ? <Skeleton /> : null}
       {progress.error ? (
         <Card>
           <FormError message={progress.error.message} />

@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  toggleOn: { backgroundColor: colors.twin, borderColor: colors.twin },
+  toggleOn: { backgroundColor: colors.twinText, borderColor: colors.twinText },
   toggleTextOn: { color: colors.surface, fontFamily: fonts.bodySemi },
   allergy: { backgroundColor: colors.safetySoft, borderRadius: radius.button, padding: space.sm },
   option: {

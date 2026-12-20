@@ -1,0 +1,27 @@
+# Add a meal by hand from a FoodData Central record; the totals and a new twin version appear.
+appId: host.exp.Exponent
+---
+- tapOn: "Log"
+- tapOn:
+    id: "add-meal"
+- tapOn:
+    id: "food-search"
+- inputText: "169757" # white rice, cooked (FDC id)
+- extendedWaitUntil:
+    visible:
+      id: "hit-169757"
+    timeout: 15000
+- tapOn:
+    id: "hit-169757"
+- assertVisible:
+    id: "preview-totals"
+- scrollUntilVisible:
+    element:
+      id: "save-meal"
+- tapOn:
+    id: "save-meal"
+- extendedWaitUntil:
+    visible: "Saved. Twin version .* created."
+    timeout: 15000
+- tapOn: "Today"
+- assertVisible: "1 meal"

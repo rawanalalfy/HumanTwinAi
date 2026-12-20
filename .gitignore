@@ -38,3 +38,6 @@ services/kg/wheels/
 .DS_Store
 .idea/
 .vscode/
+
+# Demo sign-in details made by scripts/seed_demo.py
+docs/demo/*.local.json

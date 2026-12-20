@@ -1,0 +1,8 @@
+# Opens the app in Expo Go. Used by the other flows.
+appId: host.exp.Exponent
+---
+- openLink: ${APP_URL}
+- extendedWaitUntil:
+    visible:
+      text: "HumanTwin AI"
+    timeout: 90000

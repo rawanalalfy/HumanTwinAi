@@ -11,7 +11,9 @@ const mockDelete = jest.fn<(password: string) => Promise<void>>();
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/lib/auth', () => ({ useAuth: () => ({ deleteAccount: (p: string) => mockDelete(p) }) }));
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+});
 
 describe('privacy notice', () => {
   it('says how records are kept, shared and deleted, and never calls anything safe', async () => {

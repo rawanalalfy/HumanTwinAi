@@ -13,6 +13,7 @@ import { Button, Pill } from '@/components/form';
 import { Txt } from '@/components/ui';
 import { PARTS, badges, buildParts, type PartId } from '@/lib/body/parts';
 import { buildBody, dispose, paint, pick, tick, type BodyScene } from '@/lib/body/scene';
+import { haptic } from '@/lib/haptics';
 import { localDate } from '@/lib/meals';
 import { useMedications, useProfile, useProgress } from '@/lib/queries';
 import { colors, fonts, minTouch, radius, space } from '@/theme/tokens';
@@ -116,6 +117,7 @@ export function BodyTwin() {
     if (touch.current.moved > 8 || !scene.current) return;
     const { w, h } = live.current.size;
     const hit = pick(scene.current, (e.nativeEvent.locationX / w) * 2 - 1, -((e.nativeEvent.locationY / h) * 2 - 1));
+    if (hit) haptic.choose();
     setSelected(hit === selected ? null : hit);
   };
 

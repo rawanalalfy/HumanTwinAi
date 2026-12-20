@@ -54,11 +54,12 @@ function Routes() {
         headerStyle: { backgroundColor: colors.bg },
         headerBackButtonDisplayMode: 'minimal',
       }}>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={!signedIn} redirectTo="(tabs)">
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
         <Stack.Screen name="sign-up" options={{ title: 'Create account' }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn}>
+      {/* Signed out, or the account was just deleted: any personal screen gives way to sign-in, never to another */}
+      <Stack.Protected guard={signedIn} redirectTo="sign-in">
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="onboarding" options={{ title: 'Set up your twin', gestureEnabled: false }} />
         <Stack.Screen name="profile/about" options={{ title: 'About you' }} />
@@ -81,10 +82,10 @@ function Routes() {
         <Stack.Screen name="twin/history" options={{ title: 'Twin history' }} />
         <Stack.Screen name="sharing" options={{ title: 'Share with a dietitian' }} />
         <Stack.Screen name="assistant" options={{ title: 'Assistant' }} />
-        <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
+        <Stack.Screen name="delete-account" options={{ title: 'Delete my account' }} />
       </Stack.Protected>
       <Stack.Screen name="connection" options={{ title: 'Connection' }} />
-      <Stack.Screen name="privacy" options={{ title: 'Privacy' }} />
+      <Stack.Screen name="privacy" options={{ title: 'Privacy notice' }} />
     </Stack>
   );
 }

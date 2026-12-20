@@ -3,7 +3,7 @@ import type { HealthImportResult } from '@humantwin/api-client';
 import { useState } from 'react';
 
 import { Button, FormError, Notice } from '@/components/form';
-import { Card, Page, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { healthSource } from '@/lib/health/source';
 import { saveHealth, syncHealth, useHealthState } from '@/lib/health/sync';
@@ -63,7 +63,7 @@ export default function PhoneHealthScreen() {
           A watch that saves to your phone’s health app is included. What you typed yourself always counts first.
         </Txt>
       </Card>
-      {state.isLoading ? <Txt variant="bodySmall">Loading…</Txt> : null}
+      {state.isLoading ? <Skeleton /> : null}
       {s && (!source || s.status === 'unsupported') ? (
         <Notice tone="warn">
           This needs the installed HumanTwin app on an Android phone or an iPhone. It does not work in the web version

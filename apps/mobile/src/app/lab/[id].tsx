@@ -5,7 +5,7 @@ import { ActivityIndicator } from 'react-native';
 
 import { Button, Choice, FormError, Notice } from '@/components/form';
 import { DayPanel, LoadPanel, MealSide, WeightPanel } from '@/components/lab';
-import { Card, Page, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { refText, type Weeks } from '@/lib/lab';
 import { useIdempotencyKey, useSaveComparison, useSimulation } from '@/lib/queries';
 import { colors } from '@/theme/tokens';
@@ -13,7 +13,12 @@ import { colors } from '@/theme/tokens';
 export default function SimulationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const sim = useSimulation(id);
-  if (sim.isLoading) return <Page intro="Loading…" />;
+  if (sim.isLoading)
+    return (
+      <Page>
+        <Skeleton rows={4} />
+      </Page>
+    );
   if (!sim.data)
     return (
       <Page>

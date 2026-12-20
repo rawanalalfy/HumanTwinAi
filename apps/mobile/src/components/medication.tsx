@@ -57,7 +57,7 @@ export function LabelCard({ medication }: { medication: Medication }) {
               accessibilityRole="link"
               onPress={() => WebBrowser.openBrowserAsync(s.source_url)}
               style={{ minHeight: minTouch, justifyContent: 'center' }}>
-              <Txt variant="bodySmall" style={{ color: colors.twin }}>
+              <Txt variant="bodySmall" style={{ color: colors.twinText }}>
                 Source: DailyMed label{s.label_date ? ` (${labelDate(s.label_date)})` : ''} ↗
               </Txt>
             </Pressable>

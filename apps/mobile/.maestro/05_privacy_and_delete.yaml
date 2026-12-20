@@ -1,0 +1,23 @@
+# Delete the account: needs the password and the word DELETE; afterwards the app is back at sign-in.
+appId: host.exp.Exponent
+env:
+  PASSWORD: maestro-test-password
+---
+- tapOn: "Me"
+- scrollUntilVisible:
+    element:
+      id: "row-delete"
+- tapOn:
+    id: "row-delete"
+- tapOn:
+    id: "delete-password"
+- inputText: ${PASSWORD}
+- tapOn:
+    id: "delete-confirm"
+- inputText: "DELETE"
+- hideKeyboard
+- tapOn:
+    id: "delete-account"
+- extendedWaitUntil:
+    visible: "Sign in"
+    timeout: 20000

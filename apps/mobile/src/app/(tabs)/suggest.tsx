@@ -5,7 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { Button, Choice, FormError, Notice, Pill } from '@/components/form';
 import { FeedbackPanel } from '@/components/feedback';
 import { CheckChips, Considered, RecommendationCard } from '@/components/recommendation';
-import { Card, Screen, Txt } from '@/components/ui';
+import { Card, Screen, Skeleton, Txt } from '@/components/ui';
 import type { ApiFailure } from '@/lib/api';
 import { MEAL_TYPES, guessMealType, localDate, localIso, mealTypeLabel, type MealType } from '@/lib/meals';
 import { useAnotherOption, useAskRecommendation, useIdempotencyKey, useLatestRecommendation } from '@/lib/queries';
@@ -64,7 +64,7 @@ export default function SuggestScreen() {
         ) : null}
       </Card>
 
-      {latest.isLoading ? <ActivityIndicator color={colors.twin} /> : null}
+      {latest.isLoading ? <Skeleton /> : null}
       {latest.isError && !rec ? (
         <Card>
           <FormError message="Your last suggestion could not be loaded." />

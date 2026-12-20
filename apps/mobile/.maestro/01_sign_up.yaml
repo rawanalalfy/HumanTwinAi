@@ -1,0 +1,35 @@
+# A new fictional person signs up, reads the privacy notice and skips set-up.
+appId: host.exp.Exponent
+env:
+  APP_URL: exp://127.0.0.1:8081
+  PASSWORD: maestro-test-password
+---
+- launchApp:
+    clearState: true
+- runFlow: _open.yaml
+- tapOn: "New here? Create an account"
+- tapOn:
+    id: "privacy-link"
+- assertVisible: "Privacy notice"
+- assertVisible: "Deleting your account"
+- back
+- tapOn:
+    id: "name"
+- inputText: "Maestro Test"
+- tapOn:
+    id: "email"
+- inputRandomEmail
+- tapOn:
+    id: "password"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: "sign-up"
+- extendedWaitUntil:
+    visible: "Skip for now"
+    timeout: 20000
+- tapOn: "Skip for now"
+- extendedWaitUntil:
+    visible: "Eaten today"
+    timeout: 20000
+- assertVisible: "No meals entered today."

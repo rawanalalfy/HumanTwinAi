@@ -1,11 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowUpDown } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { BodyTwin } from '@/components/BodyTwin';
 import { Button, Choice, Field, FormError, Row } from '@/components/form';
-import { Card, Screen, Txt } from '@/components/ui';
+import { Card, Screen, Skeleton, Txt } from '@/components/ui';
 import { parseRef, refText, timesText, type MealRef } from '@/lib/lab';
 import { describeNutrient, findNutrient, foodsSummary, localDate, localIso, mealTypeLabel } from '@/lib/meals';
 import { useCatalogue, useComparisons, useIdempotencyKey, useMeals, useSimulate } from '@/lib/queries';
@@ -145,7 +145,7 @@ export default function TwinLabScreen() {
 
       <Card testID="saved">
         <Txt variant="heading">Saved comparisons</Txt>
-        {saved.isLoading ? <ActivityIndicator color={colors.twin} /> : null}
+        {saved.isLoading ? <Skeleton rows={2} /> : null}
         {saved.isError ? <FormError message="Your saved comparisons could not be loaded." /> : null}
         {saved.data?.length === 0 ? <Txt variant="bodySmall">None yet. Save one from its result.</Txt> : null}
         {saved.data?.map((c) => (

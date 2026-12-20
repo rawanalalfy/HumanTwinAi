@@ -33,7 +33,7 @@ export function ApiStatusCard({ health, isLoading, isError, onRetry, detailed = 
   if (isError || !health) {
     return (
       <Card style={styles.warn} accessibilityLabel="API not reachable">
-        <Row icon={<CircleAlert color={colors.safety} size={22} />} label="API not reachable" />
+        <Row icon={<CircleAlert color={colors.safetyText} size={22} />} label="API not reachable" />
         <Txt variant="bodySmall">
           Tried {apiBaseUrl}. Check that the backend is running (docker compose up) and that the phone is on the same
           Wi-Fi as the computer.
@@ -51,7 +51,9 @@ export function ApiStatusCard({ health, isLoading, isError, onRetry, detailed = 
   return (
     <Card accessibilityLabel={allUp ? 'API connected, all services up' : 'API connected, some services down'}>
       <Row
-        icon={allUp ? <CircleCheck color={colors.twin} size={22} /> : <CircleAlert color={colors.safety} size={22} />}
+        icon={
+          allUp ? <CircleCheck color={colors.twin} size={22} /> : <CircleAlert color={colors.safetyText} size={22} />
+        }
         label={allUp ? 'API connected' : 'API connected, some services down'}
       />
       <Txt variant="caption">
@@ -62,7 +64,7 @@ export function ApiStatusCard({ health, isLoading, isError, onRetry, detailed = 
           {Object.entries(health.services).map(([name, s]) => (
             <View key={name} style={styles.serviceRow}>
               <Txt variant="bodySmall">{SERVICE_LABEL[name] ?? name}</Txt>
-              <Txt variant="caption" style={{ color: s.status === 'up' ? colors.twin : colors.safety }}>
+              <Txt variant="caption" style={{ color: s.status === 'up' ? colors.twinText : colors.safetyText }}>
                 {s.status === 'up' ? '● up' : '▲ down'}
               </Txt>
             </View>
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
   button: {
     minHeight: minTouch,
     borderRadius: radius.button,
-    backgroundColor: colors.twin,
+    backgroundColor: colors.twinText,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: space.sm,

@@ -145,7 +145,7 @@ export default function AssistantScreen() {
           <View style={styles.examples}>
             {EXAMPLES.map((e) => (
               <Pressable key={e} accessibilityRole="button" onPress={() => void send(e)} style={styles.example}>
-                <Txt variant="caption" style={{ color: colors.twin }}>
+                <Txt variant="caption" style={{ color: colors.twinText }}>
                   {e}
                 </Txt>
               </Pressable>

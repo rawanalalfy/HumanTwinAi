@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { Button } from '@/components/form';
 import { statusPill } from '@/components/medication';
-import { Card, Page, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { useMedications } from '@/lib/queries';
 
 export default function MedicationsScreen() {
@@ -11,7 +11,7 @@ export default function MedicationsScreen() {
   const meds = useMedications();
   return (
     <Page intro="Medicines are matched to the exact product so food checks use its own label. Doses are never changed.">
-      {meds.isLoading ? <Txt variant="bodySmall">Loading…</Txt> : null}
+      {meds.isLoading ? <Skeleton /> : null}
       {meds.data?.length === 0 ? <Txt variant="body">No medicines recorded.</Txt> : null}
       {meds.data?.map((m) => (
         <Pressable

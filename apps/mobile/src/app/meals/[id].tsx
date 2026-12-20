@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { Button, FormError, Notice, SavedNote } from '@/components/form';
 import { MealForm, NutrientTable, SourceLink, StatusPill, TotalsSummary } from '@/components/meal';
 import { PhotoPreview } from '@/components/photo';
-import { Card, Page, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { draftFromMeal, mealClock, mealTypeLabel, describeNutrient } from '@/lib/meals';
 import { useCorrectMeal, useDeleteMeal, useIdempotencyKey, useMeal } from '@/lib/queries';
 import { colors, space } from '@/theme/tokens';
@@ -21,7 +21,12 @@ export default function MealScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [version, setVersion] = useState<number | null | undefined>(undefined);
 
-  if (meal.isLoading) return <Page intro="Loading…" />;
+  if (meal.isLoading)
+    return (
+      <Page>
+        <Skeleton rows={4} />
+      </Page>
+    );
   if (!meal.data) return <Page intro={meal.error?.message ?? 'Not found.'} />;
   const m = meal.data;
 
@@ -89,7 +94,7 @@ export default function MealScreen() {
           <Txt variant="heading">History</Txt>
           {m.history.map((h) => (
             <View key={h.meal_id} style={{ gap: 2, paddingVertical: space.xs }}>
-              <Txt variant="bodySmall" style={{ color: h.meal_id === m.meal_id ? colors.twin : colors.ink }}>
+              <Txt variant="bodySmall" style={{ color: h.meal_id === m.meal_id ? colors.twinText : colors.ink }}>
                 {new Date(h.entry_time).toLocaleString()} · {h.status}
               </Txt>
               <Txt variant="caption">
