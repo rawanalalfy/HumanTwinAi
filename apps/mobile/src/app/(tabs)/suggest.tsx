@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
@@ -19,7 +19,10 @@ export default function SuggestScreen() {
   const other = useAnotherOption();
   const askKey = useIdempotencyKey();
   const otherKey = useIdempotencyKey();
-  const [mealType, setMealType] = useState<MealType>(() => guessMealType(new Date().getHours()));
+  const asked = useLocalSearchParams<{ meal_type?: string }>().meal_type; // from the assistant
+  const [mealType, setMealType] = useState<MealType>(() =>
+    MEAL_TYPES.some((m) => m.value === asked) ? (asked as MealType) : guessMealType(new Date().getHours()),
+  );
 
   const { refetch } = latest;
   // a change made on another tab (a new allergy, a logged meal) may have made the suggestion outdated
@@ -106,17 +109,19 @@ export default function SuggestScreen() {
                       onPress={() => another(rec.recommendation_id)}
                     />
                   ) : null}
-                  <Button
-                    testID="simulate"
-                    kind="secondary"
-                    title="Simulate in Twin Lab"
-                    onPress={() =>
-                      router.push({
-                        pathname: '/lab',
-                        params: { a: '', b: `catalogue:${rec.meal!.catalogue_meal_id}` },
-                      })
-                    }
-                  />
+                  {rec.meal.catalogue_meal_id ? (
+                    <Button
+                      testID="simulate"
+                      kind="secondary"
+                      title="Simulate in Twin Lab"
+                      onPress={() =>
+                        router.push({
+                          pathname: '/lab',
+                          params: { a: '', b: `catalogue:${rec.meal!.catalogue_meal_id}` },
+                        })
+                      }
+                    />
+                  ) : null}
                   <FeedbackPanel key={rec.recommendation_id} rec={rec} />
                 </View>
               }

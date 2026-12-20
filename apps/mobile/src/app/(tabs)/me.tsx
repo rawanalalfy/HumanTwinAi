@@ -1,4 +1,4 @@
-import type { Profile } from '@humantwin/api-client';
+import type { Profile, Sharing } from '@humantwin/api-client';
 import { useRouter } from 'expo-router';
 
 import { Button, Row } from '@/components/form';
@@ -6,6 +6,7 @@ import { goalLabel } from '@/components/profile';
 import { Card, Screen, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { useMedications, useProfile } from '@/lib/queries';
+import { useSharing } from '@/lib/sharing';
 
 function summary(p: Profile | undefined) {
   if (!p) return {} as Record<string, string>;
@@ -30,11 +31,18 @@ function summary(p: Profile | undefined) {
   };
 }
 
+function sharingDetail(d: Sharing | undefined): string | undefined {
+  if (!d) return undefined;
+  if (d.active.length) return `Shared with ${d.active.map((p) => p.dietitian_name).join(', ')}`;
+  return d.invites.length ? 'Code waiting to be used' : 'Not shared';
+}
+
 export default function MeScreen() {
   const router = useRouter();
   const { user, signOut } = useAuth();
   const profile = useProfile();
   const meds = useMedications();
+  const sharing = useSharing();
   const s = summary(profile.data);
   const unresolved = meds.data?.filter((m) => m.interaction_check === 'UNRESOLVED').length ?? 0;
 
@@ -70,6 +78,20 @@ export default function MeScreen() {
         <Row testID="row-progress" title="Progress" onPress={() => router.push('/progress')} />
         <Row testID="row-twin" title="Twin history" detail={s.twin} onPress={() => router.push('/twin/history')} />
         <Row title="Connection status" onPress={() => router.push('/connection')} />
+      </Card>
+      <Card>
+        <Row
+          testID="row-assistant"
+          title="Assistant"
+          detail="Ask about a food, or tell it what you ate, in English or Arabic"
+          onPress={() => router.push('/assistant')}
+        />
+        <Row
+          testID="row-sharing"
+          title="Share with a dietitian"
+          detail={sharingDetail(sharing.data)}
+          onPress={() => router.push('/sharing')}
+        />
       </Card>
       {profile.error ? <Txt variant="bodySmall">{profile.error.message}</Txt> : null}
       <Button testID="sign-out" title="Sign out" kind="quiet" onPress={signOut} />

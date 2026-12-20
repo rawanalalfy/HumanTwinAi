@@ -102,6 +102,7 @@ function TodayRecords() {
 }
 
 export default function TodayScreen() {
+  const router = useRouter();
   const health = useHealth();
   const { user } = useAuth();
   return (
@@ -110,6 +111,12 @@ export default function TodayScreen() {
       subtitle="Your twin, today's totals and your next meal.">
       <TwinCard />
       <QuickAdd />
+      <Button
+        testID="open-assistant"
+        title="Ask the assistant"
+        kind="secondary"
+        onPress={() => router.push('/assistant')}
+      />
       <TodayTotals />
       <TodayRecords />
       <ApiStatusCard

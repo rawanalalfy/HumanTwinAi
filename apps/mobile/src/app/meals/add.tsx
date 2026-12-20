@@ -5,6 +5,7 @@ import { Button, Notice, SavedNote } from '@/components/form';
 import type { MealIn } from '@humantwin/api-client';
 import { MealForm } from '@/components/meal';
 import { Page, Txt } from '@/components/ui';
+import { takeMealDraft } from '@/lib/draft';
 import { duplicateQuestion } from '@/lib/meals';
 import { useAddMeal, useIdempotencyKey } from '@/lib/queries';
 
@@ -12,6 +13,8 @@ export default function AddMealScreen() {
   const router = useRouter();
   const add = useAddMeal();
   const idem = useIdempotencyKey(); // the same key for retries of this form (CI02)
+  const [draft] = useState(takeMealDraft); // from the assistant, once
+  const blank = draft?.items.filter((i) => !i.grams).map((i) => i.name) ?? [];
   const [saved, setSaved] = useState<{ id: string; version: number | null } | null>(null);
 
   const [duplicate, setDuplicate] = useState<{ body: MealIn; message: string } | null>(null);
@@ -41,7 +44,15 @@ export default function AddMealScreen() {
 
   return (
     <Page intro="Enter what you ate by hand. Nutrients come from USDA FoodData Central; unknown values stay unknown.">
+      {draft ? (
+        <Notice>
+          {`The assistant prepared these foods. Check each one${
+            blank.length ? `, and enter the grams for: ${blank.join(', ')}` : ' and its grams'
+          }. Nothing is saved until you confirm.`}
+        </Notice>
+      ) : null}
       <MealForm
+        initial={draft ?? undefined}
         submitLabel="Confirm meal"
         busy={add.isPending}
         error={duplicate ? undefined : add.error?.message}

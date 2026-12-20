@@ -77,6 +77,13 @@ export type ProgressDay = S["DayProgressOut"];
 export type QuickAdd = S["QuickAddOut"];
 export type HealthImport = S["ImportIn"];
 export type HealthImportResult = S["ImportOut"];
+export type Sharing = S["SharingOut"];
+export type SharingPermission = S["PermissionOut"];
+export type SharingInvite = S["InviteOut"];
+export type SharingScope = S["InviteIn"]["scopes"][number];
+export type Review = S["ReviewOut"];
+export type Chat = S["ChatOut"];
+export type ChatFood = S["ChatFoodOut"];
 
 export function createApiClient(baseUrl: string, fetchImpl?: typeof fetch) {
   return createClient<paths>({

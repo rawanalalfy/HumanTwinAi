@@ -3,7 +3,7 @@ import type { User } from '@humantwin/api-client';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { api, session, unwrap } from './api';
+import { api, apiBaseUrl, session, unwrap } from './api';
 import { loadTokens } from './tokens';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
@@ -59,6 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [ended]);
 
   const accept = useCallback(async (tokens: { access_token: string; refresh_token: string; user: User }) => {
+    if (tokens.user.role === 'dietitian') {
+      // Close the session at once: a dietitian account has no personal record in this app
+      await fetch(`${apiBaseUrl}/api/v1/auth/logout`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokens.access_token}` },
+      }).catch(() => undefined);
+      throw new Error('This is a dietitian account. Sign in on the HumanTwin dietitian website instead.');
+    }
     await session.set({ access: tokens.access_token, refresh: tokens.refresh_token });
     setUser(tokens.user);
     setStatus('signedIn');

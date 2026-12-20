@@ -106,6 +106,33 @@ export function Considered({ rec }: { rec: Recommendation }) {
   );
 }
 
+const DECISION = { approve: 'Approved', revise: 'Changed', reject: 'Rejected' } as const;
+
+/** A dietitian's decision (INC-07). It never replaces the suggestion: both stay visible. */
+export function ReviewNote({ rec }: { rec: Recommendation }) {
+  const r = rec.review;
+  if (!r) return null;
+  const at = new Date(r.reviewed_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  return (
+    <Notice tone={r.decision === 'approve' ? 'info' : 'warn'}>
+      <View testID="review" style={{ gap: space.xs }}>
+        <Txt variant="bodySmall" style={{ color: colors.ink, fontFamily: fonts.bodySemi }}>
+          {DECISION[r.decision]} by {r.reviewer_name}
+        </Txt>
+        <Txt variant="bodySmall">“{r.reason}”</Txt>
+        <Txt variant="caption">
+          {at} · licence {r.reviewer_license ?? 'not given'}, not verified by the app
+        </Txt>
+        {r.decision === 'revise' ? (
+          <Txt variant="caption">Their changed meal passed the same checks and is your newest suggestion.</Txt>
+        ) : r.decision === 'reject' ? (
+          <Txt variant="caption">This meal will not be suggested to you again.</Txt>
+        ) : null}
+      </View>
+    </Notice>
+  );
+}
+
 export function RecommendationCard({ rec, actions }: { rec: Recommendation; actions?: ReactNode }) {
   if (!rec.meal) return null;
   const { meal } = rec;
@@ -113,6 +140,8 @@ export function RecommendationCard({ rec, actions }: { rec: Recommendation; acti
     <Card testID="recommendation">
       <Txt variant="heading">{meal.name}</Txt>
       {meal.name_ar ? <Txt variant="bodySmall">{meal.name_ar}</Txt> : null}
+      {rec.revision_of ? <Pill text="Changed by your dietitian, then checked again" tone="ok" /> : null}
+      <ReviewNote rec={rec} />
       <TotalsSummary totals={meal.totals} testID="recommendation-totals" />
       <View>
         {meal.items.map((i) => (

@@ -247,7 +247,7 @@ export function ItemRow({
               testID={`grams-${index}`}
               accessibilityLabel={`Grams of ${item.name}`}
               keyboardType="decimal-pad"
-              value={text ?? String(item.grams)}
+              value={text ?? (item.grams ? String(item.grams) : '')}
               onBlur={() => setText(null)}
               onChangeText={(t) => {
                 setText(t);

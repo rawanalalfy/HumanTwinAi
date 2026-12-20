@@ -14,6 +14,7 @@ let mockAskError: (Error & { code?: string }) | null = null;
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
   useFocusEffect: () => undefined,
+  useLocalSearchParams: () => ({}),
 }));
 jest.mock('@/lib/queries', () => ({
   useLatestRecommendation: () => ({ data: mockRec, isLoading: false, isError: false, refetch: jest.fn() }),
