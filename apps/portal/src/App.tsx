@@ -47,7 +47,7 @@ export function App() {
           </a>
         </nav>
         <div className="who">
-          <div>{user.name}</div>
+          <span title={user.name}>{user.name}</span>
           <button className="quiet" onClick={() => void signOut()}>
             Sign out
           </button>

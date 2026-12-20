@@ -37,12 +37,20 @@ export function Patients() {
       <form className="card" onSubmit={(e) => void accept(e)}>
         <h2>Add a person</h2>
         <p className="muted">
-          Ask them for the code the app made for your email address. It works once and for 7 days.
+          The person makes this code in their HumanTwin app (Me, then Share with a dietitian) for your email address,
+          and gives it to you. It works once, for 7 days.
         </p>
         <div className="row">
           <label style={{ flex: 1 }}>
             Code
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="ABCDE-FGHJK" required />
+            <input
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="10 letters and digits"
+              required
+              autoComplete="off"
+              spellCheck={false}
+            />
           </label>
           <button type="submit" disabled={busy || !code.trim()} style={{ alignSelf: 'end' }}>
             Use code
