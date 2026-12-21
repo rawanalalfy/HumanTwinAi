@@ -46,7 +46,15 @@ export function Button({
           variant="body"
           style={[
             styles.buttonText,
-            { color: kind === 'primary' ? colors.surface : kind === 'danger' ? colors.ink : colors.twinText },
+            {
+              color: off
+                ? colors.inkSoft
+                : kind === 'primary'
+                  ? colors.surface
+                  : kind === 'danger'
+                    ? colors.ink
+                    : colors.twinText,
+            },
           ]}>
           {title}
         </Txt>
@@ -293,7 +301,8 @@ const styles = StyleSheet.create({
   secondary: { backgroundColor: colors.surfaceAlt },
   quiet: { backgroundColor: 'transparent' },
   danger: { backgroundColor: colors.safetySoft, borderWidth: 1, borderColor: colors.safety }, // ink text: readable
-  off: { opacity: 0.5 },
+  // a button that cannot be pressed yet must not look like one that can: grey, outlined, no teal fill
+  off: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, opacity: 0.7 },
   pressed: { opacity: 0.8 },
   buttonText: { fontFamily: fonts.bodySemi },
   field: { gap: space.xs },

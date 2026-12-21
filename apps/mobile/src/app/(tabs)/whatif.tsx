@@ -135,6 +135,15 @@ export default function TwinLabScreen() {
           busy={run.isPending}
           disabled={!choice.a || !choice.b || same}
         />
+        {!choice.a || !choice.b ? (
+          <Txt variant="caption" testID="run-hint" style={{ color: colors.twinText }}>
+            {!choice.a && !choice.b
+              ? 'Tap each box above to choose two meals.'
+              : !choice.a
+                ? 'Now choose the meal as it is (top box).'
+                : 'Now choose a meal to try (bottom box).'}
+          </Txt>
+        ) : null}
         <FormError message={run.error?.message} />
         <Txt variant="caption">Comparing never changes your meals or your twin.</Txt>
       </Card>

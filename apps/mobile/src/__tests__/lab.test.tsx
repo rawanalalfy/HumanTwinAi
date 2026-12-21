@@ -221,11 +221,13 @@ describe('Twin Lab', () => {
     mockParams = { a: `logged:${MEAL}`, b: '' };
     await render(<TwinLabScreen />);
     expect(screen.getByText('Lunch, 2026-12-18')).toBeTruthy();
+    expect(screen.getByTestId('run-hint')).toHaveTextContent('Now choose a meal to try (bottom box).');
     await fireEvent.press(screen.getByTestId('slot-b'));
     await fireEvent.press(screen.getByTestId(`pick-${DISH}`));
     await fireEvent.press(screen.getByTestId('run'));
     const { body } = mockRun.mock.calls[0][0] as { body: unknown };
     expect(body).toMatchObject({ a: { kind: 'logged', id: MEAL }, b: { kind: 'catalogue', id: DISH } });
+    expect(screen.queryByTestId('run-hint')).toBeNull();
   });
 
   it('cannot compare a meal with itself', async () => {
