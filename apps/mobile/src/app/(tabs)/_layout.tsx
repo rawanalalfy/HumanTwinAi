@@ -16,12 +16,17 @@ export default function TabLayout() {
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: 'Today', tabBarIcon: ({ color, size }) => <Sun color={color} size={size} strokeWidth={2} /> }}
+        options={{
+          title: 'Today',
+          tabBarButtonTestID: 'tab-index',
+          tabBarIcon: ({ color, size }) => <Sun color={color} size={size} strokeWidth={2} />,
+        }}
       />
       <Tabs.Screen
         name="log"
         options={{
           title: 'Log',
+          tabBarButtonTestID: 'tab-log',
           tabBarIcon: ({ color, size }) => <ListChecks color={color} size={size} strokeWidth={2} />,
         }}
       />
@@ -29,6 +34,7 @@ export default function TabLayout() {
         name="suggest"
         options={{
           title: 'Suggest',
+          tabBarButtonTestID: 'tab-suggest',
           tabBarIcon: ({ color, size }) => <Sparkles color={color} size={size} strokeWidth={2} />,
         }}
       />
@@ -36,6 +42,7 @@ export default function TabLayout() {
         name="lab"
         options={{
           title: 'Twin Lab',
+          tabBarButtonTestID: 'tab-lab',
           tabBarIcon: ({ color, size }) => <FlaskConical color={color} size={size} strokeWidth={2} />,
         }}
       />
@@ -43,6 +50,7 @@ export default function TabLayout() {
         name="me"
         options={{
           title: 'Me',
+          tabBarButtonTestID: 'tab-me',
           tabBarIcon: ({ color, size }) => <UserRound color={color} size={size} strokeWidth={2} />,
         }}
       />

@@ -5,8 +5,8 @@
 - **Branch:** `inc-08`, cut from `inc-07` (itself not pushed). Committed on the laptop only: **not pushed, no pull request.**
   Rawan decides when to push.
 - **Status:** Built and tested. The 3D twin body was tried on Rawan's iPhone (2026-12-20) and approved. The new privacy
-  and deletion screens and the twin body with real data were checked live in the app's web version. **Usability sessions,
-  Maestro runs and any Android check have not been done.**
+  and deletion screens and the twin body with real data were checked live in the app's web version. The five Maestro
+  flows pass on an iPhone simulator. **Usability sessions and any Android check have not been done.**
 
 ## 1. Summary
 Part 1 added the 3D twin to Twin Lab: one neutral human figure for everybody, drawn on the phone, whose parts glow when the
@@ -19,7 +19,7 @@ polish pass, Maestro flows, and a demo kit with a fictional person.
 |---|---|---|
 | All evaluation reports in `docs/evaluation/` with full denominators and limitations | **Partly met** | Safety, performance, photo model and simulation reports are complete ([index](../evaluation/README.md)). Usability is prepared but not run |
 | No open critical or high issues; known issues listed | Met | Known issues in [docs/evaluation/README.md](../evaluation/README.md); the highest is medium |
-| The main journey passes on a real Android phone and on iOS | **Not met** | iOS: Rawan used the main screens on an iPhone, but the Maestro flows have not run. Android: never tried |
+| The main journey passes on a real Android phone and on iOS | **Half met** | iOS: 5 of 5 Maestro flows pass on an iPhone 12 Pro Max simulator, twice ([report](../evaluation/end_to_end.md)), and Rawan used the app on a real iPhone. Android: never tried |
 
 Checks run: 696 backend tests, 113 app tests, 10 website tests; ruff, mypy, `alembic check`, TypeScript, ESLint, Prettier,
 website build, iOS bundle. Before the final run, 22 storage tests failed only because the laptop had moved to another
@@ -51,7 +51,9 @@ Dietitian access ends at once. If storage fails, nothing is deleted. Dietitians 
 2.3:1 → 4.7:1), with a test; the brand teal stays for shapes. Grey placeholders on 11 loading screens. A short haptic on
 save, on an error and on tapping the twin. Every tappable area already had a screen-reader role (39 of 39).
 
-**End-to-end.** Five Maestro flows in `apps/mobile/.maestro/` (sign-up, meal, suggestion, twin body, deletion).
+**End-to-end.** Five Maestro flows in `apps/mobile/.maestro/` (sign-up, meal, suggestion, twin body, deletion), run in
+order by `.maestro/run.sh`. They pass on an iPhone simulator. Getting them to pass needed test ids on the five tabs and on
+the sign-up link, and steps for iOS's own save-password box; no app behaviour changed.
 
 **Demo kit.** `scripts/seed_demo.py` makes Nadia Demo (peanut allergy, warfarin, weight-loss goal, labs, 14 days of
 history) and Dr. Salma Demo, who she shares with; passwords go to a git-ignored file. [10-minute demo script](../demo/DEMO_SCRIPT.md)
@@ -71,11 +73,14 @@ and [screenshots](../demo/images/).
 | `expo-gl` ~58.0.4 | Gives three.js a GL context on the phone; included in Expo Go |
 | `expo-haptics` ~58.0.8 | The short tap feel on save, error and twin tap; included in Expo Go |
 
+Tools outside the repository (in `~/Downloads/digital twin environment/`, logged in its `INSTALL_LOG.md`): Xcode's iOS 27.3
+simulator, Java 17 and Maestro 2.14.0 to run the end-to-end flows, Expo Go for the simulator.
+
 ## 6. Decisions for the team
 1. **Photo analysis target.** p95 11.5 s on this laptop against 10 s. Keep 10 s (needs faster hardware or a hosted model)
    or adjust it with this measurement as the reason.
-2. **Maestro and Android.** Running the flows needs Java and Xcode's simulator (about 12 GB) or an Android emulator. Not
-   downloaded; Rawan to decide.
+2. **Android.** The flows run on iOS. An Android check needs an Android phone with Expo Go, or Android Studio's emulator
+   (several GB); Rawan to decide.
 3. **Usability sessions.** The team runs [usability_tasks.md](../evaluation/usability_tasks.md) with at least 5 people.
 
 ## 7. Still open

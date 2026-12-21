@@ -1,7 +1,8 @@
 # Add a meal by hand from a FoodData Central record; the totals and a new twin version appear.
 appId: host.exp.Exponent
 ---
-- tapOn: "Log"
+- tapOn:
+    id: "tab-log"
 - tapOn:
     id: "add-meal"
 - tapOn:
@@ -13,6 +14,7 @@ appId: host.exp.Exponent
     timeout: 15000
 - tapOn:
     id: "hit-169757"
+- tapOn: "Enter what you ate by hand.*" # closes the keyboard, which would cover the Save button
 - assertVisible:
     id: "preview-totals"
 - scrollUntilVisible:
@@ -20,8 +22,16 @@ appId: host.exp.Exponent
       id: "save-meal"
 - tapOn:
     id: "save-meal"
-- extendedWaitUntil:
-    visible: "Saved. Twin version .* created."
-    timeout: 15000
-- tapOn: "Today"
-- assertVisible: "1 meal"
+- scrollUntilVisible:
+    element:
+      text: "Saved. Twin version .* created."
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: "Back to the log"
+- tapOn: "Back to the log"
+- tapOn:
+    id: "tab-index"
+- scrollUntilVisible:
+    element:
+      text: "1 meal"

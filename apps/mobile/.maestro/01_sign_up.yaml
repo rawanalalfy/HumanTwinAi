@@ -7,12 +7,32 @@ env:
 - launchApp:
     clearState: true
 - runFlow: _open.yaml
-- tapOn: "New here? Create an account"
+# Expo Go keeps a sign-in in the iOS keychain even after its data is cleared: sign out first if it is there.
+- runFlow:
+    when:
+      visible: "Eaten today"
+    commands:
+      - tapOn:
+          id: "tab-me"
+      - scrollUntilVisible:
+          element:
+            id: "sign-out"
+      - tapOn:
+          id: "sign-out"
+- extendedWaitUntil:
+    visible:
+      id: "to-sign-up"
+    timeout: 20000
+- tapOn:
+    id: "to-sign-up"
 - tapOn:
     id: "privacy-link"
 - assertVisible: "Privacy notice"
-- assertVisible: "Deleting your account"
-- back
+- scrollUntilVisible:
+    element:
+      text: "Deleting your account"
+- tapOn: # iPhones have no back key: the header's back arrow
+    point: "9%,7%"
 - tapOn:
     id: "name"
 - inputText: "Maestro Test"
@@ -25,6 +45,12 @@ env:
 - hideKeyboard
 - tapOn:
     id: "sign-up"
+# iOS's Passwords app offers to save the test password. Its box is outside the app, so Maestro cannot read it:
+# tap where "Not Now" sits. Under it is plain text on the set-up screen, so the tap is harmless if no box shows.
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    point: "33%,61%"
 - extendedWaitUntil:
     visible: "Skip for now"
     timeout: 20000

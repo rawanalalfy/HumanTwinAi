@@ -1,5 +1,6 @@
-# Maestro end-to-end flows for the main journey (INC-08). Run in order:
-#   maestro test --env APP_URL=exp://<mac-address>:8081 .maestro
+# Maestro end-to-end flows for the main journey (INC-08). They build on each other, so run them in order with
+#   .maestro/run.sh <simulator id>
+# (a plain `maestro test .maestro` does not keep the order).
 # Needs Maestro (which needs Java 17+), Expo Go on an iOS simulator or an Android emulator/phone, and the API running.
 flows:
   - 01_sign_up.yaml

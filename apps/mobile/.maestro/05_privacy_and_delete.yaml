@@ -3,7 +3,8 @@ appId: host.exp.Exponent
 env:
   PASSWORD: maestro-test-password
 ---
-- tapOn: "Me"
+- tapOn:
+    id: "tab-me"
 - scrollUntilVisible:
     element:
       id: "row-delete"
@@ -18,6 +19,13 @@ env:
 - hideKeyboard
 - tapOn:
     id: "delete-account"
+# iOS's Passwords app offers to save the typed password (outside the app): tap where "Not Now" sits.
+# Under it on the sign-in screen is empty space, so the tap is harmless if no box shows.
+- waitForAnimationToEnd:
+    timeout: 6000
+- tapOn:
+    point: "33%,61%"
 - extendedWaitUntil:
-    visible: "Sign in"
+    visible:
+      id: "to-sign-up"
     timeout: 20000

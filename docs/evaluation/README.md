@@ -11,7 +11,7 @@ Every report states its denominator and its limitations. Re-run each with the co
 | NFR10 usability | [usability_tasks.md](usability_tasks.md) | **Prepared, not run.** The team runs it with 5 or more people | - |
 | NFR09 privacy and deletion | `services/api/tests/test_inc08_api.py`, app screen Me → Privacy notice | Deletion removes photos, records, saved replies, jobs and dietitian access; a wrong password or storage failure deletes nothing | `uv run pytest tests/test_inc08_api.py` |
 | UI accessibility | `apps/mobile/src/__tests__/polish.test.tsx` | All text colours at 4.5:1 or more (WCAG AA); every tappable area has a screen-reader role | `npm test` |
-| End-to-end | `apps/mobile/.maestro/` | **Written, not run:** Maestro needs Java and an iOS simulator or Android emulator, none on this laptop | `maestro test .maestro` |
+| End-to-end | [end_to_end.md](end_to_end.md) | 5 of 5 Maestro flows pass on an iPhone simulator (iOS 27.3), twice. **Android not run** | `apps/mobile/.maestro/run.sh <simulator id>` |
 
 ## The photo-model run is the final one
 The 1936-photo run (2026-12-19) used the model and prompt the app still uses (`qwen3.5:9b`, prompt `v3-2026-12-18`); the
@@ -22,7 +22,7 @@ analyzer has not changed since. It was not repeated in Increment 8 because it ta
 |---|---|---|
 | Photo analysis p95 above 10 s | Medium | Team to decide: keep the target (needs a faster machine or hosted model) or adjust it with the reason |
 | No calibration of the weight model on real people | Medium | Needs volunteers logging weight for 4-12 weeks after a simulation |
-| Usability and Maestro flows not run; Android never tried | Medium | Acceptance criterion "main journey passes on Android and iOS" is open |
+| Usability not run; Android never tried | Medium | iOS passes (simulator flows and Rawan's iPhone); Android half of "main journey passes on Android and iOS" is open |
 | VK1 (warfarin and vitamin K) not reviewed by a pharmacist | Medium | Carried from INC-07 |
 | Dietitian licence and email not verified | Medium | Carried from INC-07 |
 | Arabic assistant answers show check texts in English | Low | Carried from INC-07 |

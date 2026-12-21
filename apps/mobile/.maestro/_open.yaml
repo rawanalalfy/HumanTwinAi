@@ -2,7 +2,16 @@
 appId: host.exp.Exponent
 ---
 - openLink: ${APP_URL}
+# Wait past the splash screen and the bundle build: until the app shows either sign-in or Today.
 - extendedWaitUntil:
     visible:
-      text: "HumanTwin AI"
-    timeout: 90000
+      text: "Sign in|Eaten today"
+    timeout: 120000
+# Expo Go's developer-menu introduction appears on a fresh install.
+- runFlow:
+    when:
+      visible: "This is the developer menu.*"
+    commands:
+      - tapOn: "Continue"
+      - tapOn:
+          point: "90%,48%"
