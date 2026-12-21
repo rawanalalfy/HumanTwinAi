@@ -26,11 +26,12 @@ import { ApiStatusCard } from '@/components/ApiStatusCard';
 import { Button } from '@/components/form';
 import { QuickAdd, RecordRow } from '@/components/records';
 import { Card, Screen, Skeleton, Txt } from '@/components/ui';
+import { TodayMeals } from '@/components/todayMeals';
 import { ActionTile, Label, RingLegend, RingStack, StatTile, type RingSpec } from '@/components/viz';
 import { useHealth } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { findNutrient, localDate } from '@/lib/meals';
-import { useDailyRecords, useLatestRecommendation, useProfile, useProgress } from '@/lib/queries';
+import { useDailyRecords, useLatestRecommendation, useMeals, useProfile, useProgress } from '@/lib/queries';
 import { CHECK_LABEL, RESULT_LABEL, STATE_TITLE, isWorking, resultTone } from '@/lib/recommend';
 import { formatMinutes } from '@/lib/records';
 import { colors, fonts, minTouch, radius, space } from '@/theme/tokens';
@@ -118,6 +119,7 @@ export default function TodayScreen() {
   const week = localDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
   const progress = useProgress(week, today);
   const records = useDailyRecords(today, today);
+  const meals = useMeals(today, today);
   const rec = useLatestRecommendation();
 
   const p = progress.data;
@@ -187,6 +189,7 @@ export default function TodayScreen() {
                 ? `${day.meals} ${day.meals === 1 ? 'meal' : 'meals'} · references from the Dietary Reference Intakes`
                 : 'No meals entered today.'}
             </Txt>
+            <TodayMeals meals={meals.data ?? []} />
           </>
         ) : null}
         {progress.error ? <Txt variant="bodySmall">{progress.error.message}</Txt> : null}

@@ -45,6 +45,13 @@ Branch `ui-redesign`, committed locally, not pushed. Four features built on the 
 - Simulator, demo account: a 7-day plan (21 of 21 meals planned, about 2 s), shopping list, a 5-dish menu (1 conflict,
   4 ask the staff), the vitamin K page for warfarin, the weekly report.
 
+## Today's meals (added after)
+
+Under the rings, inside the "Eaten today" card, one row each for Breakfast, Lunch, Dinner and Snack
+(`components/todayMeals.tsx`). A row lists the meals logged under it (time, first foods, energy); an empty row says
+"Not logged yet", never 0 kcal. Meals with no type appear under "Other" only when there are some. Each row's "+" opens
+Add meal with that type already chosen (`/meals/add?meal_type=lunch`). Nothing that was there before changed.
+
 ## Not done
 
 - A menu from a photo (it would need text reading from an image: a new model or dependency).

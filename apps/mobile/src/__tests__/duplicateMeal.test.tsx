@@ -8,7 +8,10 @@ import type { Profile } from '@humantwin/api-client';
 const mockSave = jest.fn<(x: { body: object; key: string }) => Promise<unknown>>();
 const mockBody = { items: [{ food_id: 'f', grams: 100 }], meal_time: '2026-12-19T13:00:00+02:00', meal_type: 'lunch' };
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ back: jest.fn(), replace: jest.fn() }) }));
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: jest.fn(), replace: jest.fn() }),
+  useLocalSearchParams: () => ({}),
+}));
 jest.mock('@/lib/queries', () => ({
   useAddMeal: () => ({ mutateAsync: mockSave, isPending: false, error: null }),
   useIdempotencyKey: () => ({ key: 'k', renew: jest.fn() }),

@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
-import type { Profile, Progress, Recommendation } from '@humantwin/api-client';
+import type { Meal, Profile, Progress, Recommendation } from '@humantwin/api-client';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 // jest.mock calls below are hoisted above these imports by babel-jest.
 import TodayScreen, { referenceOf } from '@/app/(tabs)/index';
 import TwinScreen from '@/app/(tabs)/twin';
 import { fillFor, KG_PER_FIGURE } from '@/components/HoloPair';
+import { bySlot } from '@/components/todayMeals';
 import { ringFill, type RingSpec } from '@/components/viz';
 import { localDate } from '@/lib/meals';
 
@@ -13,6 +14,7 @@ const mockPush = jest.fn();
 let mockProgress: Progress | undefined;
 let mockProfile: Profile | undefined;
 let mockRec: Recommendation | null = null;
+let mockMeals: Meal[] = [];
 jest.mock('expo-gl', () => ({ GLView: () => null })); // no GL in tests: the drawing is checked on the phone
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush }),
@@ -27,6 +29,7 @@ jest.mock('@/lib/queries', () => ({
   useProfile: () => ({ data: mockProfile, isLoading: false }),
   useMedications: () => ({ data: [] }),
   useDailyRecords: () => ({ data: [] }),
+  useMeals: () => ({ data: mockMeals }),
   useLatestRecommendation: () => ({ data: mockRec, isLoading: false }),
 }));
 
@@ -175,5 +178,36 @@ describe('Twin tab', () => {
     await render(<TwinScreen />);
     await fireEvent.press(screen.getByTestId('tile-history'));
     expect(mockPush).toHaveBeenCalledWith('/twin/history');
+  });
+});
+
+describe("today's meals under the rings", () => {
+  const meal = (id: string, meal_type: string | null, at: string, kcal: number | null) =>
+    ({
+      meal_id: id,
+      meal_type,
+      meal_time: `${TODAY}T${at}:00+02:00`,
+      local_date: TODAY,
+      items: [{ name: 'Rice, white, cooked', grams: 200, unit: 'g' }],
+      totals: { complete: true, nutrients: kcal === null ? [] : [nutrient('energy_kcal', kcal)] },
+    }) as unknown as Meal;
+
+  it('groups by meal type in time order, with Other only for untagged meals', () => {
+    const rows = bySlot([meal('b', 'lunch', '14:00', 300), meal('a', 'lunch', '12:00', 200)]);
+    expect(rows.map((r) => r.slot.label)).toEqual(['Breakfast', 'Lunch', 'Dinner', 'Snack']);
+    expect(rows[1].meals.map((m) => m.meal_id)).toEqual(['a', 'b']);
+    expect(bySlot([meal('c', null, '10:00', 100)]).at(-1)?.slot.label).toBe('Other');
+  });
+
+  it('shows the logged meals under their type, "Not logged yet" elsewhere, and keeps the rings', async () => {
+    mockMeals = [meal('m1', 'breakfast', '08:30', 472)];
+    await render(<TodayScreen />);
+    expect(screen.getByTestId('today-totals')).toBeTruthy();
+    expect(screen.getByTestId('today-meal-m1')).toBeTruthy();
+    expect(screen.getAllByText('Not logged yet')).toHaveLength(3);
+    expect(screen.queryByText(/0 kcal/)).toBeNull();
+    await fireEvent.press(screen.getByTestId('add-lunch'));
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/meals/add', params: { meal_type: 'lunch' } });
+    mockMeals = [];
   });
 });

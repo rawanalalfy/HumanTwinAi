@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Notice, SavedNote } from '@/components/form';
@@ -6,7 +6,7 @@ import type { MealIn } from '@humantwin/api-client';
 import { MealForm } from '@/components/meal';
 import { Page, Txt } from '@/components/ui';
 import { takeMealDraft } from '@/lib/draft';
-import { duplicateQuestion } from '@/lib/meals';
+import { MEAL_TYPES, duplicateQuestion, type MealType } from '@/lib/meals';
 import { useAddMeal, useIdempotencyKey } from '@/lib/queries';
 
 export default function AddMealScreen() {
@@ -14,6 +14,10 @@ export default function AddMealScreen() {
   const add = useAddMeal();
   const idem = useIdempotencyKey(); // the same key for retries of this form (CI02)
   const [draft] = useState(takeMealDraft); // from the assistant, once
+  const asked = useLocalSearchParams<{ meal_type?: string }>().meal_type; // from a "+" on Today
+  const [preset] = useState(() =>
+    MEAL_TYPES.some((m) => m.value === asked) ? { meal_type: asked as MealType, when: new Date(), items: [] } : null,
+  );
   const blank = draft?.items.filter((i) => !i.grams).map((i) => i.name) ?? [];
   const [saved, setSaved] = useState<{ id: string; version: number | null } | null>(null);
 
@@ -52,7 +56,7 @@ export default function AddMealScreen() {
         </Notice>
       ) : null}
       <MealForm
-        initial={draft ?? undefined}
+        initial={draft ?? preset ?? undefined}
         submitLabel="Confirm meal"
         busy={add.isPending}
         error={duplicate ? undefined : add.error?.message}
