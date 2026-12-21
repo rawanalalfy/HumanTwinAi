@@ -12,13 +12,14 @@ import * as THREE from 'three';
 
 import { Txt } from '@/components/ui';
 import { Label } from '@/components/viz';
-import { buildBody, dispose, fill, paint, tick, type BodyScene } from '@/lib/body/scene';
+import type { PartId } from '@/lib/body/parts';
+import { buildBody, dispose, fill, highlight, paint, tick, type BodyScene } from '@/lib/body/scene';
 import { colors, radius, space } from '@/theme/tokens';
 
 /** Kilograms of difference that fill the whole figure. */
 export const KG_PER_FIGURE = 2;
 const FRAME_MS = 1000 / 30;
-const ALL = { head: true, torso: true, arms: true, legs: true, body: true };
+const ALL: Record<PartId, boolean> = { head: true, torso: true, arms: true, legs: true, body: true };
 
 export type Difference = { kg: number; low: number; high: number };
 
@@ -45,11 +46,28 @@ function canvasFor(gl: ExpoWebGLRenderingContext) {
   } as unknown as HTMLCanvasElement;
 }
 
-function Figure({ target }: { target: ReturnType<typeof fillFor> | null }) {
+/**
+ * One hologram, turning slowly: `lit` parts glow teal and the others stay grey; `target` lights it from the feet up.
+ * Used by What if (two of them) and by the twin time machine.
+ */
+export function HoloFigure({
+  target = null,
+  lit = ALL,
+  emphasis = false,
+  height = 240,
+}: {
+  target?: ReturnType<typeof fillFor> | null;
+  lit?: Record<PartId, boolean>;
+  /** light the lit parts brightly and dim the others, instead of the usual teal-or-grey */
+  emphasis?: boolean;
+  height?: number;
+}) {
+  const color = (b: BodyScene) => (emphasis ? highlight(b, lit) : paint(b, lit, null));
   const scene = useRef<BodyScene | null>(null);
   const live = useRef({ active: true, still: false, shown: 0, target });
   useEffect(() => {
     live.current.target = target;
+    if (scene.current) color(scene.current);
   });
   const cleanup = useRef<() => void>(() => undefined);
 
@@ -73,7 +91,7 @@ function Figure({ target }: { target: ReturnType<typeof fillFor> | null }) {
     renderer.setClearColor(0x000000, 0);
     const b = buildBody(gl.drawingBufferWidth / gl.drawingBufferHeight);
     scene.current = b;
-    paint(b, ALL, null);
+    color(b);
     const t0 = Date.now();
     let last = 0;
     let frame = 0;
@@ -106,7 +124,7 @@ function Figure({ target }: { target: ReturnType<typeof fillFor> | null }) {
   };
 
   return (
-    <View style={styles.stage} accessible={false} importantForAccessibility="no-hide-descendants">
+    <View style={[styles.stage, { height }]} accessible={false} importantForAccessibility="no-hide-descendants">
       <GLView style={StyleSheet.absoluteFill} onContextCreate={onContextCreate} />
     </View>
   );
@@ -120,12 +138,12 @@ export function HoloPair({ weeks, difference }: { weeks: number; difference: Dif
       <View style={styles.row}>
         <View style={styles.side}>
           <Label>Now</Label>
-          <Figure target={null} />
+          <HoloFigure />
           <Txt variant="caption">Today’s pattern</Txt>
         </View>
         <View style={styles.side}>
           <Label color={colors.twinText}>After {weeks} weeks</Label>
-          <Figure target={target} />
+          <HoloFigure target={target} />
           {difference ? (
             <View
               accessible

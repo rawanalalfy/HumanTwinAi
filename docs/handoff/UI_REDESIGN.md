@@ -21,6 +21,13 @@ to find and numbers were not visual. Chosen style: the hologram look carried acr
   light rises from the feet, half the figure per kilogram of estimated difference, with the range as a soft glow. The
   shape never changes (the model estimates kilograms, not a body). The kilograms and range are written beside it, with
   the model name and its valid population.
+- **Twin time machine** (`app/twin/history.tsx`, opened from the Twin tab): a slider, previous / next and play
+  through every twin version. The hologram lights brightly the parts that version changed (stomach: meals, arms: lab
+  results, head: sleep and stress, legs: steps and exercise, whole body: profile, allergies, medicines, goals;
+  `lib/body/timeline.ts`) and dims the rest; the version's changes and record links are listed below. Screen readers
+  move it with swipe up and down.
+- What if: a Compare button that cannot be pressed yet is grey, with a hint naming the meal still to choose (on the
+  phone it had looked pressable, so the comparison seemed not to work).
 - Doubled titles removed on Connection and Create account.
 
 ## Checks

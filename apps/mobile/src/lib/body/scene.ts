@@ -211,6 +211,19 @@ export function fill(b: BodyScene, f: { level: number; low: number; high: number
     (m.uniforms.uFill.value as THREE.Vector4).set(f ? y(f.level) : 0, f ? y(f.low) : 0, f ? y(f.high) : 0, f ? 1 : 0);
 }
 
+/** Light only the given parts, brightly, and dim the rest: used to show where a change belongs. */
+export function highlight(b: BodyScene, lit: Record<PartId, boolean>) {
+  for (const m of b.materials) {
+    for (const part of PART_OF) {
+      const i = PART_INDEX[part];
+      const on = lit[part] || lit.body;
+      m.uniforms.uColors.value[i].set(on ? COLORS.selected : COLORS.none);
+      m.uniforms.uGlows.value[i] = on ? 1.6 : 0.4;
+    }
+  }
+  for (const r of b.rings) (r.material as THREE.MeshBasicMaterial).color.set(lit.body ? COLORS.selected : COLORS.none);
+}
+
 export function tick(b: BodyScene, seconds: number, turn: number) {
   for (const m of b.materials) m.uniforms.uTime.value = seconds;
   b.figure.rotation.y = turn;

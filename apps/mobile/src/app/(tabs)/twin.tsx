@@ -6,6 +6,7 @@
 import { useRouter, type Href } from 'expo-router';
 import {
   Activity,
+  History,
   Dna,
   HeartPulse,
   Pill as PillIcon,
@@ -101,12 +102,25 @@ export default function TwinScreen() {
       detail: sharingDetail(sharing.data),
       href: '/sharing',
     },
-    { id: 'history', icon: Dna, color: colors.twin, title: 'Versions', detail: s.twin, href: '/twin/history' },
+    { id: 'history', icon: Dna, color: colors.twin, title: 'Time machine', detail: s.twin, href: '/twin/history' },
   ];
 
   return (
     <Screen title="Your twin" subtitle={p?.twin.current_version ? `Version ${p.twin.current_version}` : undefined}>
       <BodyTwin />
+      <Pressable
+        testID="open-time-machine"
+        accessibilityRole="button"
+        onPress={() => router.push('/twin/history')}
+        style={({ pressed }) => [styles.machine, pressed && { opacity: 0.85 }]}>
+        <History color={colors.twinText} size={22} />
+        <View style={{ flex: 1 }}>
+          <Txt variant="body" style={{ fontFamily: fonts.bodySemi }}>
+            Time machine
+          </Txt>
+          <Txt variant="caption">Slide through every version of your twin and see what changed</Txt>
+        </View>
+      </Pressable>
 
       {profile.isLoading ? <Skeleton rows={2} /> : null}
       {p ? (
@@ -196,6 +210,16 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     borderWidth: 1,
     borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  machine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.twin,
     backgroundColor: colors.surface,
   },
   tileUnknown: { borderStyle: 'dashed', borderColor: colors.grey },
