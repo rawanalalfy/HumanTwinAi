@@ -19,17 +19,33 @@ export function Txt({ variant = 'body', style, ...rest }: TextProps & { variant?
   return <Text {...rest} style={[type[variant], style]} />;
 }
 
-export function Screen({ title, subtitle, children }: { title: string; subtitle?: string; children?: ReactNode }) {
+export function Screen({
+  title,
+  subtitle,
+  left,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  /** a button at the top left, before the title (the top right is where Expo Go puts its own tools button) */
+  left?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Txt variant="caption" style={styles.wordmark} accessibilityRole="text">
-          HumanTwin AI
-        </Txt>
-        <Txt variant="title" accessibilityRole="header">
-          {title}
-        </Txt>
-        {subtitle ? <Txt variant="bodySmall">{subtitle}</Txt> : null}
+        <View style={styles.head}>
+          {left}
+          <View style={{ flex: 1 }}>
+            <Txt variant="caption" style={styles.wordmark} accessibilityRole="text">
+              HumanTwin AI
+            </Txt>
+            <Txt variant="title" accessibilityRole="header">
+              {title}
+            </Txt>
+            {subtitle ? <Txt variant="bodySmall">{subtitle}</Txt> : null}
+          </View>
+        </View>
         <View style={styles.body}>{children}</View>
       </ScrollView>
     </SafeAreaView>
@@ -103,6 +119,7 @@ export function ComingSoon({ what, increment }: { what: string; increment: strin
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   bone: { height: 14, borderRadius: 7, backgroundColor: colors.surfaceAlt },
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: { padding: space.md, paddingBottom: space.xxl, gap: space.xs },

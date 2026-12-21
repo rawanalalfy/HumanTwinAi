@@ -32,9 +32,9 @@ describe('text contrast (WCAG AA, 4.5:1 for normal text)', () => {
     expect(contrast(colors.ink, colors.safetySoft)).toBeGreaterThanOrEqual(4.5); // danger button
   });
 
-  it('the brand teal and apricot are kept for shapes, where 3:1 is the rule', () => {
-    expect(contrast(colors.twin, colors.surface)).toBeGreaterThanOrEqual(3);
-    expect(contrast(colors.twin, colors.surface)).toBeLessThan(4.5); // so it must not be used for text
+  it('shapes (rings, icons, outlines) stand out at 3:1, the rule for non-text', () => {
+    for (const shape of [colors.twin, colors.food, colors.sleep, colors.safety])
+      expect(contrast(shape, colors.surface)).toBeGreaterThanOrEqual(3);
   });
 });
 

@@ -2,7 +2,9 @@
 appId: host.exp.Exponent
 ---
 - tapOn:
-    id: "tab-suggest"
+    id: "tab-index"
+- tapOn:
+    id: "next-meal"
 - tapOn:
     id: "ask"
 - extendedWaitUntil:
@@ -14,3 +16,6 @@ appId: host.exp.Exponent
       text: ".*Blank means unknown, not .none.*"
     timeout: 20000
 - assertNotVisible: ".*\\bsafe\\b.*"
+# Suggestions open on top of Today: go back to the tabs.
+- tapOn:
+    point: "9%,7%"

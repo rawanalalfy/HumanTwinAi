@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { DayBars, WeightChart } from '@/components/charts';
 import { Button, Choice, FormError, Notice } from '@/components/form';
 import { SourceLink, TotalsSummary } from '@/components/meal';
-import { Card, Page, Skeleton, Txt } from '@/components/ui';
+import { Card, Screen, Skeleton, Txt } from '@/components/ui';
 import { findNutrient, localDate } from '@/lib/meals';
 import { useProgress } from '@/lib/queries';
 import { describeAverage, describeTarget, formatMinutes } from '@/lib/records';
@@ -52,7 +52,7 @@ export default function ProgressScreen() {
   const burned = p?.days.filter((d) => d.exercise_kcal_estimated !== null) ?? [];
 
   return (
-    <Page intro="Only what you recorded. A day without a record is unknown, not zero.">
+    <Screen title="Progress" subtitle="Only what you recorded. A day without a record is unknown, not zero.">
       <Choice
         label="Period"
         options={[
@@ -188,6 +188,6 @@ export default function ProgressScreen() {
           <Button title="Twin versions" kind="secondary" onPress={() => router.push('/twin/history')} />
         </>
       ) : null}
-    </Page>
+    </Screen>
   );
 }

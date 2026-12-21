@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { DailyRecord, Progress, QuickAdd as QuickAddResult } from '@humantwin/api-client';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import ProgressScreen from '@/app/progress';
+import ProgressScreen from '@/app/(tabs)/progress';
 import { weightScale } from '@/components/charts';
 import { QuickAdd, RecordForm, RecordRow } from '@/components/records';
 import { describeChange } from '@/components/twin';

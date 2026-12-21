@@ -9,7 +9,7 @@ Every report states its denominator and its limitations. Re-run each with the co
 | NFR12 photo model | [analyzer_full.md](analyzer_full.md), [analyzer_compare.md](analyzer_compare.md) | 1936 photos, every one counted (1 timeout); F1 0.651 | `scripts/evaluate_analyzer.py` |
 | FR19, NFR11 simulation | [simulation_validation.md](simulation_validation.md) | Weight model matches R `bw` for 18 of 18 people on all 366 days. **Calibration: 0 measurements so far** | `uv run python ../../scripts/simulation_validation.py` |
 | NFR10 usability | [usability_tasks.md](usability_tasks.md) | **Prepared, not run.** The team runs it with 5 or more people | - |
-| NFR09 privacy and deletion | `services/api/tests/test_inc08_api.py`, app screen Me → Privacy notice | Deletion removes photos, records, saved replies, jobs and dietitian access; a wrong password or storage failure deletes nothing | `uv run pytest tests/test_inc08_api.py` |
+| NFR09 privacy and deletion | `services/api/tests/test_inc08_api.py`, app: profile button on Today → Privacy notice | Deletion removes photos, records, saved replies, jobs and dietitian access; a wrong password or storage failure deletes nothing | `uv run pytest tests/test_inc08_api.py` |
 | UI accessibility | `apps/mobile/src/__tests__/polish.test.tsx` | All text colours at 4.5:1 or more (WCAG AA); every tappable area has a screen-reader role | `npm test` |
 | End-to-end | [end_to_end.md](end_to_end.md) | 5 of 5 Maestro flows pass on an iPhone simulator (iOS 27.3), twice. **Android not run** | `apps/mobile/.maestro/run.sh <simulator id>` |
 

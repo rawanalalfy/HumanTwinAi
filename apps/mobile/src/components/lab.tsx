@@ -439,8 +439,8 @@ function LoadGauge({ m, cut, max }: { m: MealLoad; cut: { low: number; high: num
     <View style={styles.gauge} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.gaugeTrack}>
         <View style={[styles.gaugeZone, { width: at(cut.low), backgroundColor: colors.surfaceAlt }]} />
-        <View style={[styles.gaugeZone, { width: at(cut.high - cut.low), backgroundColor: '#BFE0E3' }]} />
-        <View style={[styles.gaugeZone, { flex: 1, backgroundColor: '#8CC7CB' }]} />
+        <View style={[styles.gaugeZone, { width: at(cut.high - cut.low), backgroundColor: '#1F5A62' }]} />
+        <View style={[styles.gaugeZone, { flex: 1, backgroundColor: '#2E7C84' }]} />
       </View>
       {m.load !== null ? (
         <>
@@ -588,7 +588,7 @@ const styles = StyleSheet.create({
   swatchA: { borderColor: colors.inkSoft, borderStyle: 'dashed' },
   swatchB: { borderColor: colors.twin },
   track: { height: 14, borderRadius: 4, backgroundColor: colors.bg, overflow: 'hidden', justifyContent: 'center' },
-  zone: { position: 'absolute', top: 0, bottom: 0, backgroundColor: '#C9E4E8' },
+  zone: { position: 'absolute', top: 0, bottom: 0, backgroundColor: '#173F46' },
   bar: { height: 8, borderTopRightRadius: 4, borderBottomRightRadius: 4 },
   barA: { backgroundColor: colors.inkSoft },
   barB: { backgroundColor: colors.twin },

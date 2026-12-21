@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 
 import { Button, Choice, FormError, Notice } from '@/components/form';
+import { HoloPair } from '@/components/HoloPair';
 import { DayPanel, LoadPanel, MealSide, WeightPanel } from '@/components/lab';
 import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import { refText, type Weeks } from '@/lib/lab';
@@ -86,6 +87,20 @@ function Result({ sim }: { sim: Simulation }) {
           {`${notCleared.map((m) => m!.name).join(' and ')} did not pass every check. The numbers below do not mean it suits you. Open the checks to see why.`}
         </Notice>
       ) : null}
+      {sim.weight?.status !== 'not_run' && sim.weight ? (
+        <Card testID="holo-card">
+          <HoloPair
+            weeks={weeks}
+            difference={
+              sim.weight.options.find((o) => o.times_per_week === times)?.difference.find((d) => d.weeks === weeks) ??
+              null
+            }
+          />
+          <Txt variant="caption" testID="model-tag" style={{ color: colors.twinText }}>
+            {sim.weight.model.name} · {sim.weight.model.population} · an estimate, not a promise
+          </Txt>
+        </Card>
+      ) : null}
       {sides}
       <Choice
         options={[
@@ -125,7 +140,7 @@ function Result({ sim }: { sim: Simulation }) {
           testID="reverse"
           kind="quiet"
           title="Compare the other way round"
-          onPress={() => router.dismissTo({ pathname: '/lab', params: { a: refText(sim.b), b: refText(sim.a) } })}
+          onPress={() => router.dismissTo({ pathname: '/whatif', params: { a: refText(sim.b), b: refText(sim.a) } })}
         />
         <Txt variant="caption" testID="twin-version">
           Run on version {sim.twin_version} of your twin

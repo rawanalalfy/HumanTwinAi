@@ -12,7 +12,7 @@ export const PRIVACY: Section[] = [
     lines: [
       'What you enter: your profile, allergies, health conditions, medicines, goals, lab results, meals, sleep, stress, steps, exercise and weight.',
       'Meal photos you take, until you delete the meal, the draft or your account.',
-      'What the app works out from them: daily totals, your twin versions, meal suggestions with their checks, and Twin Lab comparisons.',
+      'What the app works out from them: daily totals, your twin versions, meal suggestions with their checks, and What if comparisons.',
     ],
   },
   {

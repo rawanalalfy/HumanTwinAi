@@ -5,7 +5,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { Button, Choice, FormError, Notice, Pill } from '@/components/form';
 import { FeedbackPanel } from '@/components/feedback';
 import { CheckChips, Considered, RecommendationCard } from '@/components/recommendation';
-import { Card, Screen, Skeleton, Txt } from '@/components/ui';
+import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import type { ApiFailure } from '@/lib/api';
 import { MEAL_TYPES, guessMealType, localDate, localIso, mealTypeLabel, type MealType } from '@/lib/meals';
 import { useAnotherOption, useAskRecommendation, useIdempotencyKey, useLatestRecommendation } from '@/lib/queries';
@@ -54,7 +54,7 @@ export default function SuggestScreen() {
   };
 
   return (
-    <Screen title="What should I eat?" subtitle="A catalogue meal, shown only when it passes every check.">
+    <Page intro="A catalogue meal, shown only when it passes every check.">
       <Card>
         <Choice label="For" options={MEAL_TYPES} value={mealType} onChange={chooseType} />
         <Button testID="ask" title={rec ? 'Ask again' : 'Suggest a meal'} onPress={start} busy={working} />
@@ -113,10 +113,10 @@ export default function SuggestScreen() {
                     <Button
                       testID="simulate"
                       kind="secondary"
-                      title="Simulate in Twin Lab"
+                      title="Try it in What if"
                       onPress={() =>
                         router.push({
-                          pathname: '/lab',
+                          pathname: '/whatif',
                           params: { a: '', b: `catalogue:${rec.meal!.catalogue_meal_id}` },
                         })
                       }
@@ -145,6 +145,6 @@ export default function SuggestScreen() {
           ) : null}
         </>
       ) : null}
-    </Screen>
+    </Page>
   );
 }

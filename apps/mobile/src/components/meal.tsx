@@ -133,6 +133,7 @@ export function FoodSearch({ onPick }: { onPick: (hit: FoodHit) => void }) {
   return (
     <View style={{ gap: space.sm }}>
       <TextInput
+        keyboardAppearance="dark"
         testID="food-search"
         accessibilityLabel="Search foods"
         value={q}
@@ -244,6 +245,7 @@ export function ItemRow({
         ) : (
           <View style={styles.gramsBox}>
             <TextInput
+              keyboardAppearance="dark"
               testID={`grams-${index}`}
               accessibilityLabel={`Grams of ${item.name}`}
               keyboardType="decimal-pad"

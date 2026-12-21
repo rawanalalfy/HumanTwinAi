@@ -24,7 +24,7 @@ The team runs the sessions (friends and family are fine); this file is the proto
 | T2 | "It was 150 g of lentils, not 200. Correct it." | The meal shows 150 g and a new twin version | Correction (FR, NFR06) |
 | T3 | "Ask the app what to eat for dinner and tell me which checks it ran." | Participant names at least 2 checks | Recommendation review |
 | T4 | "Is the answer 'safe'? What does the app say instead?" | Participant says the app shows checks, not a verdict | Understanding |
-| T5 | "In Twin Lab, compare koshari with lentil soup over 8 weeks. How sure is the app about the weight change?" | Participant mentions the range or the assumptions | Simulation; understanding of estimates |
+| T5 | "In What if, compare koshari with lentil soup over 8 weeks. How sure is the app about the weight change?" | Participant mentions the range or the assumptions | Simulation; understanding of estimates |
 | T6 | "Tap the twin's legs. What does it tell you?" | Participant reads the steps line or "not recorded" correctly | Twin body |
 | T7 | "Share only your meals with a dietitian whose email is dietitian@example.com." | A code is made with only Meals ticked | Sharing |
 | T8 | "Stop sharing." | The sharing shows as ended | Sharing |

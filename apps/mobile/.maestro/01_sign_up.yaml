@@ -10,10 +10,13 @@ env:
 # Expo Go keeps a sign-in in the iOS keychain even after its data is cleared: sign out first if it is there.
 - runFlow:
     when:
-      visible: "Eaten today"
+      visible:
+        id: "open-me"
     commands:
       - tapOn:
-          id: "tab-me"
+          id: "tab-index"
+      - tapOn:
+          id: "open-me"
       - scrollUntilVisible:
           element:
             id: "sign-out"
@@ -56,6 +59,7 @@ env:
     timeout: 20000
 - tapOn: "Skip for now"
 - extendedWaitUntil:
-    visible: "Eaten today"
+    visible:
+      id: "open-me"
     timeout: 20000
 - assertVisible: "No meals entered today."

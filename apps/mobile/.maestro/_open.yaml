@@ -5,7 +5,7 @@ appId: host.exp.Exponent
 # Wait past the splash screen and the bundle build: until the app shows either sign-in or Today.
 - extendedWaitUntil:
     visible:
-      text: "Sign in|Eaten today"
+      text: "Sign in|Hello,.*"
     timeout: 120000
 # Expo Go's developer-menu introduction appears on a fresh install.
 - runFlow:

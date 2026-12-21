@@ -32,7 +32,7 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <Routes />
       </AuthProvider>
     </QueryClientProvider>
@@ -78,7 +78,8 @@ function Routes() {
         <Stack.Screen name="records/[id]" options={{ title: 'Record' }} />
         <Stack.Screen name="phone-health" options={{ title: 'Phone health data' }} />
         <Stack.Screen name="lab/[id]" options={{ title: 'What if' }} />
-        <Stack.Screen name="progress" options={{ title: 'Progress' }} />
+        <Stack.Screen name="suggest" options={{ title: 'What should I eat?' }} />
+        <Stack.Screen name="me" options={{ title: 'You' }} />
         <Stack.Screen name="twin/history" options={{ title: 'Twin history' }} />
         <Stack.Screen name="sharing" options={{ title: 'Share with a dietitian' }} />
         <Stack.Screen name="assistant" options={{ title: 'Assistant' }} />

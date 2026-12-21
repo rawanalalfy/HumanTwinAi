@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Field, FormError } from '@/components/form';
-import { Screen, Txt } from '@/components/ui';
+import { Page, Txt } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 
 export default function SignUpScreen() {
@@ -29,9 +29,7 @@ export default function SignUpScreen() {
   };
 
   return (
-    <Screen
-      title="Create your account"
-      subtitle="Then set up your twin. It takes a few minutes and you can skip any step.">
+    <Page intro="Then set up your twin. It takes a few minutes and you can skip any step.">
       <Field testID="name" label="Name" autoComplete="name" value={name} onChangeText={setName} />
       <Field
         testID="email"
@@ -70,6 +68,6 @@ export default function SignUpScreen() {
         busy={busy}
         disabled={!name.trim() || !email.trim() || password.length < 10}
       />
-    </Screen>
+    </Page>
   );
 }

@@ -34,4 +34,4 @@ appId: host.exp.Exponent
     id: "tab-index"
 - scrollUntilVisible:
     element:
-      text: "1 meal"
+      text: "1 meal.*"

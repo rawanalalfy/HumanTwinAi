@@ -8,7 +8,7 @@ Maestro 2.14.0 with Java 17 (Temurin 17.0.21). Command: `apps/mobile/.maestro/ru
 | 01 Sign-up | Signs out if needed, opens the privacy notice from sign-up, makes a new fictional account, skips set-up, sees an empty Today | 2 of 2 passed |
 | 02 Meal | Adds 100 g of cooked white rice from its FoodData Central record, saves it, sees the new twin version and "1 meal" on Today | 2 of 2 passed |
 | 03 Suggestion | Asks for a meal with allergies never answered: the app says "Blank means unknown, not none" and the word "safe" never appears | 2 of 2 passed |
-| 04 Twin body | Opens Twin Lab, taps the stomach ("1 meal logged today") and the legs ("Steps: not recorded this week", "Not recorded") | 2 of 2 passed |
+| 04 Twin body | Opens the Twin tab, taps the stomach ("1 meal logged today") and the legs ("Steps: not recorded this week", "Not recorded") | 2 of 2 passed |
 | 05 Delete | Deletes the account with the password and the word DELETE and lands on sign-in | 2 of 2 passed |
 
 The two full runs took about 2 minutes each. Both test accounts they made were deleted by flow 05. Six more were left by

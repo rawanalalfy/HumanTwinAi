@@ -8,7 +8,7 @@ import { space } from '@/theme/tokens';
 
 const GOES = [
   'Your profile, allergies, conditions, medicines, goals and lab results',
-  'Every meal, photo, record, twin version, suggestion and Twin Lab comparison',
+  'Every meal, photo, record, twin version, suggestion and What if comparison',
   'Any dietitian’s access, at once',
 ];
 

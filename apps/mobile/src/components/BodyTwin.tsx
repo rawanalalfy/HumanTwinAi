@@ -1,5 +1,5 @@
 /**
- * The hologram twin at the top of Twin Lab (INC-08 part 1). Drag to turn it, tap a part to see your own records for
+ * The hologram twin at the top of the Twin tab (INC-08 part 1). Drag to turn it, tap a part to see your own records for
  * that part. The shape is the same for everybody and never changes with data: colour says only whether a part has
  * records. Buttons under the body do the same as tapping, for screen readers and for anyone who prefers them.
  */

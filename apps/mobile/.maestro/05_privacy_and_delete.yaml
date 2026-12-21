@@ -4,7 +4,9 @@ env:
   PASSWORD: maestro-test-password
 ---
 - tapOn:
-    id: "tab-me"
+    id: "tab-index"
+- tapOn:
+    id: "open-me"
 - scrollUntilVisible:
     element:
       id: "row-delete"

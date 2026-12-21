@@ -2,7 +2,7 @@
 appId: host.exp.Exponent
 ---
 - tapOn:
-    id: "tab-lab"
+    id: "tab-twin"
 - assertVisible:
     id: "body-twin"
 - tapOn:

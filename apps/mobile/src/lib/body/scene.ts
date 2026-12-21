@@ -38,6 +38,8 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   uniform float uTime;
   uniform float uShell;
+  uniform vec4 uFill; // x: level, y: range low, z: range high (heights in metres), w: 1 when a fill is shown
+  uniform vec3 uFillColor;
   varying vec3 vNormal;
   varying vec3 vView;
   varying float vY;
@@ -54,7 +56,17 @@ const fragment = /* glsl */ `
     float lines = step(0.82, fract(vY * 90.0 - uTime * 0.6));
     float band = exp(-pow((vY - mod(uTime * 0.42, 2.4) + 0.3) * 6.0, 2.0));
     float light = 0.16 + rim * 1.1 + lines * 0.12 + band * 0.55 + facing * 0.08;
-    gl_FragColor = vec4(color * light * glow, clamp(0.2 + rim * 0.7 + band * 0.3 + lines * 0.06, 0.0, 1.0));
+    float alpha = clamp(0.2 + rim * 0.7 + band * 0.3 + lines * 0.06, 0.0, 1.0);
+    if (uFill.w > 0.5) {
+      // a level of light rising from the feet: solid up to the estimate, a soft glow across its range
+      float solid = step(vY, uFill.x);
+      float range = (1.0 - solid) * step(vY, uFill.z) * 0.55;
+      float edge = exp(-pow((vY - uFill.x) * 40.0, 2.0));
+      color = mix(color * 0.55, uFillColor, max(solid, range));
+      light += solid * 0.55 + range * 0.25 + edge * 1.2;
+      alpha = clamp(alpha + solid * 0.25 + range * 0.12 + edge * 0.4, 0.0, 1.0);
+    }
+    gl_FragColor = vec4(color * light * glow, alpha);
   }
 `;
 
@@ -91,6 +103,8 @@ function hologram(shell: boolean): THREE.ShaderMaterial {
       uTime: { value: 0 },
       uSwell: { value: shell ? 0.012 : 0 },
       uShell: { value: shell ? 1 : 0 },
+      uFill: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uFillColor: { value: new THREE.Color(COLORS.selected) },
     },
     transparent: true,
     depthWrite: false,
@@ -182,6 +196,19 @@ export function paint(b: BodyScene, recorded: Record<PartId, boolean>, selected:
   const ringColor = recorded.body ? COLORS.ring : COLORS.none;
   for (const r of b.rings)
     (r.material as THREE.MeshBasicMaterial).color.set(selected === 'body' ? COLORS.selected : ringColor);
+}
+
+/** The top of the figure, in metres: a fill of 1 reaches it. */
+export const BODY_TOP = BODY_MESH.min[1] + BODY_MESH.size[1];
+
+/**
+ * Light the figure from the feet up to `level` (0..1 of its height), with a soft glow up to `high`.
+ * Only light changes; the shape is the same. Pass null to turn the fill off.
+ */
+export function fill(b: BodyScene, f: { level: number; low: number; high: number } | null) {
+  const y = (v: number) => BODY_MESH.min[1] + Math.min(1, Math.max(0, v)) * BODY_MESH.size[1];
+  for (const m of b.materials)
+    (m.uniforms.uFill.value as THREE.Vector4).set(f ? y(f.level) : 0, f ? y(f.low) : 0, f ? y(f.high) : 0, f ? 1 : 0);
 }
 
 export function tick(b: BodyScene, seconds: number, turn: number) {

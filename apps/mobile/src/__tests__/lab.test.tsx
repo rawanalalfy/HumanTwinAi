@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { Simulation } from '@humantwin/api-client';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import TwinLabScreen from '@/app/(tabs)/lab';
+import TwinLabScreen from '@/app/(tabs)/whatif';
 import SimulationScreen from '@/app/lab/[id]';
 import { biggerText, differenceText, loadText, parseRef, referenceText, sideValue, weightSummary } from '@/lib/lab';
 
@@ -19,10 +19,11 @@ jest.mock('react-native-reanimated', () => ({
   useAnimatedStyle: (style: () => object) => style(),
   withTiming: (value: number) => value, // the native part is not there in tests
 }));
-jest.mock('@/components/BodyTwin', () => ({ BodyTwin: () => null })); // tested in body.test.tsx
+jest.mock('expo-gl', () => ({ GLView: () => null })); // no GL in tests: the drawing is checked on the phone
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, navigate: mockNavigate, back: jest.fn() }),
   useLocalSearchParams: () => mockParams,
+  useFocusEffect: jest.fn(),
 }));
 const MEAL = '11111111-1111-4111-8111-111111111111';
 const DISH = '22222222-2222-4222-8222-222222222222';
@@ -267,6 +268,15 @@ describe('Simulation result', () => {
     expect(screen.getByTestId('weight-summary')).toHaveTextContent(/2 times a week.*4 weeks at about 1\.0 kg lower/);
     await fireEvent.press(screen.getByTestId('save'));
     expect(mockSave.mock.calls[0][0]).toMatchObject({ id: 's1', body: { times_per_week: 2, weeks: 4 } });
+  });
+
+  it('shows the same twin twice with the estimate and its range written out, and the model it came from', async () => {
+    await render(<SimulationScreen />);
+    expect(screen.getByTestId('holo-pair')).toBeTruthy();
+    expect(screen.getByText('Now')).toBeTruthy();
+    expect(screen.getByTestId('holo-readout')).toHaveTextContent(/kg.*range .* to .* kg/);
+    expect(screen.getByTestId('model-tag')).toHaveTextContent(/an estimate, not a promise/);
+    expect(screen.queryByText(/safe/i)).toBeNull();
   });
 
   it('explains a refusal and links to the missing answer', async () => {

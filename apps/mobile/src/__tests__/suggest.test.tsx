@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import type { Recommendation } from '@humantwin/api-client';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import SuggestScreen from '@/app/(tabs)/suggest';
+import SuggestScreen from '@/app/suggest';
 
 const mockPush = jest.fn();
 const mockAsk = jest.fn();
@@ -105,11 +105,11 @@ beforeEach(() => {
 });
 
 describe('Suggest screen', () => {
-  it('opens Twin Lab with the suggested meal', async () => {
+  it('opens What if with the suggested meal', async () => {
     mockRec = released;
     await render(<SuggestScreen />);
     await fireEvent.press(screen.getByTestId('simulate'));
-    expect(mockPush).toHaveBeenCalledWith({ pathname: '/lab', params: { a: '', b: 'catalogue:m1' } });
+    expect(mockPush).toHaveBeenCalledWith({ pathname: '/whatif', params: { a: '', b: 'catalogue:m1' } });
   });
 
   it('asks for a meal of the chosen type', async () => {

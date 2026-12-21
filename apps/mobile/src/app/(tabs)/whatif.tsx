@@ -3,7 +3,6 @@ import { ArrowUpDown } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { BodyTwin } from '@/components/BodyTwin';
 import { Button, Choice, Field, FormError, Row } from '@/components/form';
 import { Card, Screen, Skeleton, Txt } from '@/components/ui';
 import { parseRef, refText, timesText, type MealRef } from '@/lib/lab';
@@ -113,10 +112,7 @@ export default function TwinLabScreen() {
   };
 
   return (
-    <Screen
-      title="Twin Lab"
-      subtitle="Your twin, and what if you ate something else: the day, the weeks and the blood-sugar load.">
-      <BodyTwin />
+    <Screen title="What if" subtitle="Swap one meal for another and see the day, the weeks and the blood-sugar load.">
       <Card>
         {slot('a', 'As it is', 'Choose a meal you ate or usually eat')}
         <Pressable

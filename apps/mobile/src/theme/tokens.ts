@@ -1,21 +1,22 @@
 /**
- * Design tokens: palette "Clinical Teal" and type scale (docs/plan/08_UX_UI_GUIDELINES.md).
- * Light mode only for the MVP.
+ * Design tokens: palette "Hologram" (dark), from the 3D twin, and the type scale (docs/plan/08_UX_UI_GUIDELINES.md).
+ * Every text colour is 4.5:1 or more on every surface (WCAG AA); src/__tests__/polish.test.tsx checks it.
  */
 export const colors = {
-  bg: '#F4F8FA', // Mist: app background
-  surface: '#FFFFFF', // cards
-  surfaceAlt: '#E2F0F3', // Ice: secondary surfaces, chips
-  ink: '#0B3A47', // Deep Ocean: headlines, primary text
-  inkSoft: '#526E77', // secondary text (5.1:1 on Mist; the first #5E7F89 was 4.0:1, below WCAG AA)
-  twin: '#14A3A0', // Twin Teal: the twin, AI; shapes, fills, borders and icons (3.1:1, too light for text)
-  twinText: '#0E7573', // Twin Teal for text and the primary button: 4.7:1 or more on every surface, white on it 5.5:1
-  food: '#7DC57A', // Fresh Green: food and nutrition accents
+  bg: '#06161B', // Deep space: app background
+  surface: '#0B262D', // cards
+  surfaceAlt: '#12363D', // raised parts of a card, chips, tracks of rings and bars
+  ink: '#E6FAF8', // headlines and primary text
+  inkSoft: '#93B8BD', // secondary text
+  twin: '#3FD9D2', // Hologram teal: the twin, AI; shapes, rings, borders, icons
+  twinText: '#5FE3DC', // teal for text and for the primary button (with dark text on it)
+  food: '#7DC57A', // Fresh green: food and nutrition accents
+  sleep: '#9EA8FF', // Violet: sleep
   safety: '#E9805C', // Apricot: safety only (blocked, warnings); shapes and borders
-  safetyText: '#9A543D', // Apricot for text and icons: 4.7:1 on Peach, 5.7:1 on white
-  safetySoft: '#FCE6D8', // Peach: background of warnings
-  grey: '#8A9BA1',
-  border: '#D5E4E8',
+  safetyText: '#F2A584', // Apricot for text and icons
+  safetySoft: '#2B1A14', // background of warnings
+  grey: '#6F9298',
+  border: '#1A4952', // the thin outline of every card
 } as const;
 
 export const fonts = {
@@ -43,10 +44,5 @@ export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48 } as const;
 export const radius = { card: 16, chip: 999, button: 14 } as const;
 export const minTouch = 44;
 
-export const shadow = {
-  shadowColor: '#0B3A47',
-  shadowOpacity: 0.08,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 6 },
-  elevation: 3,
-} as const;
+/** Cards are outlined, not shadowed: a shadow does not show on a dark background. */
+export const shadow = { borderWidth: 1, borderColor: colors.border } as const;

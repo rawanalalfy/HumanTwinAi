@@ -67,6 +67,7 @@ export function Field({
         {label}
       </Txt>
       <TextInput
+        keyboardAppearance="dark"
         accessibilityLabel={label}
         placeholderTextColor={colors.grey}
         {...input}
@@ -154,6 +155,7 @@ export function ChipInput({
       </Txt>
       <View style={styles.addRow}>
         <TextInput
+          keyboardAppearance="dark"
           testID={testID}
           accessibilityLabel={label}
           value={draft}
