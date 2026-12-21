@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { BodyTwin } from '@/components/BodyTwin';
 import { badges, buildParts, type BodyData } from '@/lib/body/parts';
+import { localDate } from '@/lib/meals';
 import { bodyGeometry } from '@/lib/body/scene';
 
 const mockPush = jest.fn();
@@ -22,7 +23,7 @@ jest.mock('@/lib/queries', () => ({
   useMedications: () => ({ data: mockMeds }),
 }));
 
-const TODAY = '2026-12-20';
+const TODAY = localDate(new Date()); // the component reads the real clock
 const day = (date: string, over: Record<string, unknown> = {}) => ({
   date,
   meals: 0,
@@ -78,19 +79,19 @@ describe('what each body part shows', () => {
       data({
         progress: progress(
           [
-            day('2026-12-18', { sleep_min: 400, steps: 5000 }),
-            day('2026-12-19', { sleep_min: 450, stress: 4 }),
+            day('2000-01-01', { sleep_min: 400, steps: 5000 }),
+            day('2000-01-02', { sleep_min: 450, stress: 4 }),
             day(TODAY, { steps: 8123, exercise_min: 30 }),
           ],
-          [{ local_date: '2026-12-19', value_kg: 70.5 }],
+          [{ local_date: '2000-01-02', value_kg: 70.5 }],
         ),
         profile: profile({ height_cm: 170 }),
       }),
     );
     expect(p.head.recorded).toBe(true);
-    expect(p.head.lines).toEqual(['Sleep: 7 h 30 min (2026-12-19)', 'Stress: 4 of 10 (2026-12-19)']);
+    expect(p.head.lines).toEqual(['Sleep: 7 h 30 min (2000-01-02)', 'Stress: 4 of 10 (2000-01-02)']);
     expect(p.legs.lines).toEqual(['Steps: 8,123 (today)', 'Exercise: 30 min (today)']);
-    expect(p.body.lines.slice(0, 2)).toEqual(['Weight: 70.5 kg (2026-12-19)', 'Height: 170 cm']);
+    expect(p.body.lines.slice(0, 2)).toEqual(['Weight: 70.5 kg (2000-01-02)', 'Height: 170 cm']);
   });
 
   it("shows today's meals and lab results as written", () => {
