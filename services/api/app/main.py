@@ -23,8 +23,10 @@ from app.kg.bridge import get_kg
 from app.meals.photo import router as photo_router
 from app.meals.router import router as meals_router
 from app.nutrition.router import router as foods_router
+from app.planner.router import router as plan_router
 from app.profile.router import router as profile_router
 from app.progress.router import router as progress_router
+from app.progress.vitamin_k import router as vitamin_k_router
 from app.recommend.feedback import router as feedback_router
 from app.recommend.router import router as recommend_router
 from app.records.daily import router as daily_router
@@ -67,6 +69,7 @@ def create_app() -> FastAPI:
     for personal in (
         profile_router, medications_router, daily_router, health_import_router, quick_add_router, progress_router,
         meals_router, photo_router, twin_router, recommend_router, feedback_router, simulation_router, sharing_router,
+        plan_router, vitamin_k_router,
     ):  # fmt: skip
         app.include_router(personal, dependencies=own)
     app.include_router(dietitian_router)

@@ -77,3 +77,4 @@ DAILY_RECORD_TYPES = (
     "weight",
 )
 ACTIVITY_LEVELS = ("inactive", "low_active", "active", "very_active")  # the Dietary Reference Intakes' categories
+PLAN_STATUSES = ("queued", "done", "needs_information", "failed")  # INC-08 extra: the week meal plan

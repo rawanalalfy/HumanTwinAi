@@ -5,7 +5,20 @@
  */
 import type { Progress, Recommendation } from '@humantwin/api-client';
 import { useRouter } from 'expo-router';
-import { Camera, ChevronRight, Footprints, MessageCircle, Moon, Plus, Scale, UserRound } from 'lucide-react-native';
+import {
+  CalendarDays,
+  Camera,
+  ChevronRight,
+  FileText,
+  Footprints,
+  Leaf,
+  MessageCircle,
+  Moon,
+  Plus,
+  Scale,
+  UserRound,
+  UtensilsCrossed,
+} from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -180,6 +193,28 @@ export default function TodayScreen() {
       </Card>
 
       <NextMeal rec={rec.data} loading={rec.isLoading} />
+
+      <View testID="tools" style={{ gap: space.sm }}>
+        <Label>Tools</Label>
+        <View style={styles.actions}>
+          <ActionTile testID="tool-plan" icon={CalendarDays} label="Week plan" onPress={() => router.push('/plan')} />
+          <ActionTile
+            testID="tool-menu"
+            icon={UtensilsCrossed}
+            label="Menu check"
+            onPress={() => router.push('/menu')}
+          />
+        </View>
+        <View style={styles.actions}>
+          <ActionTile testID="tool-vk" icon={Leaf} label="Vitamin K" onPress={() => router.push('/vitamin-k')} />
+          <ActionTile
+            testID="tool-report"
+            icon={FileText}
+            label="Weekly report"
+            onPress={() => router.push('/report')}
+          />
+        </View>
+      </View>
 
       <View style={styles.tiles}>
         <StatTile

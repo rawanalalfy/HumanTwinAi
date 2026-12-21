@@ -1647,6 +1647,54 @@
         "title": "DayTotalOut",
         "type": "object"
       },
+      "DayVkOut": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "meals": {
+            "items": {
+              "$ref": "#/components/schemas/MealVkOut"
+            },
+            "title": "Meals",
+            "type": "array"
+          },
+          "missing_from": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Missing From",
+            "type": "array"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no meal is logged: unknown, not zero",
+            "title": "Value"
+          }
+        },
+        "required": [
+          "date",
+          "meals",
+          "value",
+          "complete",
+          "missing_from"
+        ],
+        "title": "DayVkOut",
+        "type": "object"
+      },
       "DeclaredList": {
         "description": "`unknown` (not answered), `none` (explicitly none) or `listed` (at least one item).",
         "properties": {
@@ -3370,27 +3418,6 @@
         "title": "LabSavedOut",
         "type": "object"
       },
-      "LabelOut": {
-        "properties": {
-          "note": {
-            "default": "Text from this product's label, as the source wrote it. It is not a schedule or advice and has not been reviewed by a clinician. Keep taking your medicine as prescribed.",
-            "title": "Note",
-            "type": "string"
-          },
-          "statements": {
-            "items": {
-              "$ref": "#/components/schemas/LabelStatement"
-            },
-            "title": "Statements",
-            "type": "array"
-          }
-        },
-        "required": [
-          "statements"
-        ],
-        "title": "LabelOut",
-        "type": "object"
-      },
       "LabelStatement": {
         "properties": {
           "kind": {
@@ -3432,6 +3459,34 @@
           "label_date"
         ],
         "title": "LabelStatement",
+        "type": "object"
+      },
+      "LevelOut": {
+        "properties": {
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "high",
+          "unit",
+          "name",
+          "url"
+        ],
+        "title": "LevelOut",
         "type": "object"
       },
       "LifestyleOut": {
@@ -4292,6 +4347,68 @@
         "title": "MealVersionOut",
         "type": "object"
       },
+      "MealVkOut": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
+          },
+          "high": {
+            "description": "At or above the food-label level for one meal",
+            "title": "High",
+            "type": "boolean"
+          },
+          "meal_id": {
+            "format": "uuid",
+            "title": "Meal Id",
+            "type": "string"
+          },
+          "meal_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Type"
+          },
+          "top_food": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The food with the most vitamin K in this meal",
+            "title": "Top Food"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "meal_id",
+          "meal_type",
+          "value",
+          "complete",
+          "top_food",
+          "high"
+        ],
+        "title": "MealVkOut",
+        "type": "object"
+      },
       "MeasuredFitOut": {
         "properties": {
           "count": {
@@ -4536,7 +4653,7 @@
           "label": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/LabelOut"
+                "$ref": "#/components/schemas/app__records__medications__LabelOut"
               },
               {
                 "type": "null"
@@ -4668,6 +4785,110 @@
           "medication"
         ],
         "title": "MedicationSavedOut",
+        "type": "object"
+      },
+      "MenuCheckOut": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/MenuLineOut"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "twin_version": {
+            "title": "Twin Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "twin_version",
+          "lines",
+          "note"
+        ],
+        "title": "MenuCheckOut",
+        "type": "object"
+      },
+      "MenuIn": {
+        "properties": {
+          "local_time": {
+            "format": "date-time",
+            "title": "Local Time",
+            "type": "string"
+          },
+          "text": {
+            "description": "One dish per line; prices are ignored",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "local_time"
+        ],
+        "title": "MenuIn",
+        "type": "object"
+      },
+      "MenuLineOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "from_catalogue": {
+            "description": "A dish matched a catalogue meal; its usual recipe was checked",
+            "title": "From Catalogue",
+            "type": "boolean"
+          },
+          "matched": {
+            "description": "Dishes and foods recognised in the line",
+            "items": {
+              "type": "string"
+            },
+            "title": "Matched",
+            "type": "array"
+          },
+          "not_recognised": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Recognised",
+            "type": "array"
+          },
+          "outcome": {
+            "enum": [
+              "conflict",
+              "ask",
+              "no_conflict_found",
+              "not_recognised"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "text": {
+            "description": "The line as read, without its price",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "matched",
+          "from_catalogue",
+          "outcome",
+          "checks",
+          "not_recognised"
+        ],
+        "title": "MenuLineOut",
         "type": "object"
       },
       "ModelOut": {
@@ -5316,6 +5537,402 @@
           "food_id"
         ],
         "title": "PhotoItemIn",
+        "type": "object"
+      },
+      "PlanCheckOut": {
+        "properties": {
+          "check_type": {
+            "title": "Check Type",
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "PASSED",
+              "FAILED",
+              "UNRESOLVED",
+              "NOT_APPLICABLE",
+              "ERROR"
+            ],
+            "title": "Result",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check_type",
+          "result",
+          "text"
+        ],
+        "title": "PlanCheckOut",
+        "type": "object"
+      },
+      "PlanDayOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "nutrients": {
+            "description": "The planned meals of the day added up; unknown parts stay unknown",
+            "items": {
+              "$ref": "#/components/schemas/NutrientOut"
+            },
+            "title": "Nutrients",
+            "type": "array"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/PlanSlotOut"
+            },
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "slots",
+          "nutrients"
+        ],
+        "title": "PlanDayOut",
+        "type": "object"
+      },
+      "PlanIn": {
+        "properties": {
+          "days": {
+            "default": 7,
+            "maximum": 7.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "type": "integer"
+          },
+          "local_time": {
+            "description": "The device's time: the plan starts the next day by default",
+            "format": "date-time",
+            "title": "Local Time",
+            "type": "string"
+          },
+          "meal_types": {
+            "items": {
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ],
+              "type": "string"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Meal Types",
+            "type": "array"
+          },
+          "start_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First planned day; today or later",
+            "title": "Start Date"
+          }
+        },
+        "required": [
+          "local_time"
+        ],
+        "title": "PlanIn",
+        "type": "object"
+      },
+      "PlanItemOut": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "fdc_id": {
+            "title": "Fdc Id",
+            "type": "string"
+          },
+          "food_id": {
+            "format": "uuid",
+            "title": "Food Id",
+            "type": "string"
+          },
+          "food_name": {
+            "title": "Food Name",
+            "type": "string"
+          },
+          "grams": {
+            "title": "Grams",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "food_id",
+          "name",
+          "grams",
+          "fdc_id",
+          "food_name",
+          "category"
+        ],
+        "title": "PlanItemOut",
+        "type": "object"
+      },
+      "PlanMealOut": {
+        "properties": {
+          "catalogue_meal_id": {
+            "format": "uuid",
+            "title": "Catalogue Meal Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PlanItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "nutrients": {
+            "items": {
+              "$ref": "#/components/schemas/NutrientOut"
+            },
+            "title": "Nutrients",
+            "type": "array"
+          },
+          "reviewed": {
+            "title": "Reviewed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "catalogue_meal_id",
+          "name",
+          "name_ar",
+          "reviewed",
+          "items",
+          "nutrients"
+        ],
+        "title": "PlanMealOut",
+        "type": "object"
+      },
+      "PlanOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "current_twin_version": {
+            "title": "Current Twin Version",
+            "type": "integer"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/PlanDayOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "days_requested": {
+            "title": "Days Requested",
+            "type": "integer"
+          },
+          "engine": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Engine"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "meal_types": {
+            "items": {
+              "enum": [
+                "breakfast",
+                "lunch",
+                "dinner"
+              ],
+              "type": "string"
+            },
+            "title": "Meal Types",
+            "type": "array"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "outdated": {
+            "description": "The twin changed after the plan was made: make a new one",
+            "title": "Outdated",
+            "type": "boolean"
+          },
+          "plan_id": {
+            "format": "uuid",
+            "title": "Plan Id",
+            "type": "string"
+          },
+          "shopping": {
+            "items": {
+              "$ref": "#/components/schemas/ShoppingRowOut"
+            },
+            "title": "Shopping",
+            "type": "array"
+          },
+          "start_date": {
+            "format": "date",
+            "title": "Start Date",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "done",
+              "needs_information",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "twin_version": {
+            "title": "Twin Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "plan_id",
+          "status",
+          "start_date",
+          "days_requested",
+          "meal_types",
+          "twin_version",
+          "current_twin_version",
+          "outdated",
+          "days",
+          "shopping",
+          "message",
+          "fix",
+          "engine",
+          "created_at"
+        ],
+        "title": "PlanOut",
+        "type": "object"
+      },
+      "PlanSlotOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/PlanCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "meal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanMealOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meal_type": {
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ],
+            "title": "Meal Type",
+            "type": "string"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "reasons": {
+            "description": "Why this meal was ranked first among the allowed ones",
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "description": "RELEASED when a meal passed every check; otherwise why no meal is planned",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meal_type",
+          "status",
+          "meal",
+          "checks",
+          "reasons",
+          "message"
+        ],
+        "title": "PlanSlotOut",
         "type": "object"
       },
       "PortionOut": {
@@ -7519,6 +8136,54 @@
         "title": "SharingOut",
         "type": "object"
       },
+      "ShoppingRowOut": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "food_id": {
+            "format": "uuid",
+            "title": "Food Id",
+            "type": "string"
+          },
+          "food_name": {
+            "description": "The FoodData Central food",
+            "title": "Food Name",
+            "type": "string"
+          },
+          "grams": {
+            "description": "Grams in the planned meals as eaten (some are cooked weights)",
+            "title": "Grams",
+            "type": "number"
+          },
+          "meals": {
+            "title": "Meals",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "food_id",
+          "name",
+          "food_name",
+          "category",
+          "grams",
+          "meals"
+        ],
+        "title": "ShoppingRowOut",
+        "type": "object"
+      },
       "SideOut": {
         "properties": {
           "complete": {
@@ -7909,6 +8574,56 @@
           "record_id"
         ],
         "title": "SourceOut",
+        "type": "object"
+      },
+      "SpreadOut": {
+        "properties": {
+          "days_counted": {
+            "description": "Days with meals whose vitamin K is fully known",
+            "title": "Days Counted",
+            "type": "integer"
+          },
+          "highest": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Highest"
+          },
+          "lowest": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowest"
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median"
+          }
+        },
+        "required": [
+          "days_counted",
+          "lowest",
+          "highest",
+          "median"
+        ],
+        "title": "SpreadOut",
         "type": "object"
       },
       "StepsIn": {
@@ -8616,6 +9331,69 @@
         "title": "VersionOut",
         "type": "object"
       },
+      "VitaminKOut": {
+        "properties": {
+          "applies": {
+            "title": "Applies",
+            "type": "boolean"
+          },
+          "days": {
+            "description": "Oldest first",
+            "items": {
+              "$ref": "#/components/schemas/DayVkOut"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "labels": {
+            "items": {
+              "$ref": "#/components/schemas/app__progress__vitamin_k__LabelOut"
+            },
+            "title": "Labels",
+            "type": "array"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LevelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the tracker is not shown, when it does not apply",
+            "title": "Reason"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadOut"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applies",
+          "reason",
+          "labels",
+          "unit",
+          "level",
+          "days",
+          "spread"
+        ],
+        "title": "VitaminKOut",
+        "type": "object"
+      },
       "WeightEffectOut": {
         "properties": {
           "cautions": {
@@ -8829,6 +9607,51 @@
         ],
         "title": "WeightPointOut",
         "type": "object"
+      },
+      "app__progress__vitamin_k__LabelOut": {
+        "properties": {
+          "medication": {
+            "title": "Medication",
+            "type": "string"
+          },
+          "source_url": {
+            "title": "Source Url",
+            "type": "string"
+          },
+          "text": {
+            "description": "The label's own words",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "medication",
+          "text",
+          "source_url"
+        ],
+        "title": "LabelOut",
+        "type": "object"
+      },
+      "app__records__medications__LabelOut": {
+        "properties": {
+          "note": {
+            "default": "Text from this product's label, as the source wrote it. It is not a schedule or advice and has not been reviewed by a clinician. Keep taking your medicine as prescribed.",
+            "title": "Note",
+            "type": "string"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/LabelStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          }
+        },
+        "required": [
+          "statements"
+        ],
+        "title": "LabelOut",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -8984,6 +9807,73 @@
           }
         ],
         "summary": "Chat",
+        "tags": [
+          "assistant"
+        ]
+      }
+    },
+    "/api/v1/assistant/menu-check": {
+      "post": {
+        "description": "Check each dish of a menu against the twin. Nothing is created or saved.",
+        "operationId": "menu_check_api_v1_assistant_menu_check_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Menu Check",
         "tags": [
           "assistant"
         ]
@@ -13713,6 +14603,292 @@
         ]
       }
     },
+    "/api/v1/plans": {
+      "get": {
+        "description": "The newest plans first.",
+        "operationId": "latest_api_v1_plans_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanOut"
+                  },
+                  "title": "Response Latest Api V1 Plans Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Latest",
+        "tags": [
+          "plans"
+        ]
+      },
+      "post": {
+        "description": "Plan up to 7 days of meals. Queues the work; poll GET /plans/{id} until the status is not \"queued\".",
+        "operationId": "make_api_v1_plans_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Make",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
+    "/api/v1/plans/{plan_id}": {
+      "get": {
+        "operationId": "read_api_v1_plans__plan_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "plan_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Plan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read",
+        "tags": [
+          "plans"
+        ]
+      }
+    },
     "/api/v1/profile": {
       "get": {
         "description": "The signed-in user's profile. Fields not given yet are listed in `unknown`.",
@@ -14477,6 +15653,76 @@
           }
         ],
         "summary": "Progress",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/vitamin-k": {
+      "get": {
+        "operationId": "vitamin_k_api_v1_progress_vitamin_k_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "local_time",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "Local Time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 14,
+              "maximum": 28,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VitaminKOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vitamin K",
         "tags": [
           "progress"
         ]

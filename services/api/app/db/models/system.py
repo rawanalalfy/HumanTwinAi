@@ -9,7 +9,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, uuid_pk
-from app.db.models.enums import JOB_STATUSES, SCENARIO_STATUSES, SIMULATION_KINDS, one_of
+from app.db.models.enums import JOB_STATUSES, PLAN_STATUSES, SCENARIO_STATUSES, SIMULATION_KINDS, one_of
 
 
 class SimulationScenario(Base):
@@ -29,6 +29,33 @@ class SimulationScenario(Base):
     request: Mapped[dict[str, Any]] = mapped_column(JSONB)  # what the user chose
     meals: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # both meals as they were, with their safety checks
     message: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MealPlan(Base):
+    """A week of suggested meals, each one checked like a single suggestion, on one twin version.
+
+    `days` keeps every slot as it was decided (meal, portions, checks); `shopping` is the sum of the planned grams.
+    Nothing in a plan is logged or eaten: it is a suggestion until the user logs a meal.
+    """
+
+    __tablename__ = "meal_plan"
+    __table_args__ = (
+        one_of("status", PLAN_STATUSES),
+        UniqueConstraint("user_id", "request_id", name="uq_meal_plan_user_request"),
+    )
+
+    plan_id: Mapped[uuid_pk]
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("user.user_id", ondelete="CASCADE"), index=True)
+    state_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("twin_state.state_id", ondelete="CASCADE"))
+    status: Mapped[str] = mapped_column(String(20), default="queued")
+    request_id: Mapped[str] = mapped_column(String(128))
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB)  # start date, number of days, meal types
+    days: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    shopping: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB)
+    engine: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # safety engine, ranking and graph versions used
+    message: Mapped[str | None] = mapped_column(Text)
+    fix: Mapped[str | None] = mapped_column(String(30))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

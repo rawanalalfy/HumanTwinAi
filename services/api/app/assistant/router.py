@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from pydantic import AwareDatetime, BaseModel, Field, TypeAdapter, ValidationError
 
 from app.assistant.chat import ChatOut, reply
+from app.assistant.menu import MenuCheckOut, check_menu
 from app.assistant.quick_add import language_of
 from app.assistant.understand import understand
 from app.assistant.urgent import urgent
@@ -65,3 +66,14 @@ async def chat(body: QuickAddIn, me: Me, db: DB) -> ChatOut:
         raise ApiError(422, "validation_error", "The device clock differs too much from the server.", "local_time")
     await ratelimit.limit_quick_add(me.user_id)
     return await reply(db, me.user_id, body.text, body.local_time)
+
+
+class MenuIn(BaseModel):
+    text: str = Field(min_length=1, max_length=4000, description="One dish per line; prices are ignored")
+    local_time: AwareDatetime
+
+
+@router.post("/menu-check", response_model=MenuCheckOut, responses=ERRORS | {409: {"model": ErrorBody}})
+async def menu_check(body: MenuIn, me: Me, db: DB) -> MenuCheckOut:
+    """Check each dish of a menu against the twin. Nothing is created or saved."""
+    return await check_menu(db, me.user_id, body.text, body.local_time)

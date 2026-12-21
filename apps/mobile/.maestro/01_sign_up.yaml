@@ -54,6 +54,11 @@ env:
     timeout: 6000
 - tapOn:
     point: "33%,61%"
+# On a slow first run the box can come a few seconds later: tap once more.
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn:
+    point: "33%,61%"
 - extendedWaitUntil:
     visible: "Skip for now"
     timeout: 20000

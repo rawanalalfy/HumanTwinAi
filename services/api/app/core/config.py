@@ -48,6 +48,7 @@ class Settings(BaseSettings):
     analysis_timeout_s: int = Field(default=30, ge=5, le=300)  # NFR02: photo analysis budget
     recommendation_timeout_s: int = Field(default=60, ge=5, le=300)  # NFR02: recommendation budget
     simulation_timeout_s: int = Field(default=30, ge=5, le=300)  # one "what if" with its three models
+    plan_timeout_s: int = Field(default=120, ge=10, le=600)  # a week plan: up to 21 meals, each checked
     draft_photo_hours: int = Field(default=24, ge=1)  # photos of abandoned drafts are deleted after this
     # Reads quick-add sentences the fixed rules cannot (INC-05). It proposes; the user confirms. Never used for safety
     llm_provider: Literal["ollama", "groq"] | None = None

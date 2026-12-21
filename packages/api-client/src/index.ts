@@ -84,6 +84,14 @@ export type SharingScope = S["InviteIn"]["scopes"][number];
 export type Review = S["ReviewOut"];
 export type Chat = S["ChatOut"];
 export type ChatFood = S["ChatFoodOut"];
+export type MealPlan = S["PlanOut"];
+export type MealPlanIn = S["PlanIn"];
+export type PlanDay = S["PlanDayOut"];
+export type PlanSlot = S["PlanSlotOut"];
+export type ShoppingRow = S["ShoppingRowOut"];
+export type VitaminK = S["VitaminKOut"];
+export type MenuCheck = S["MenuCheckOut"];
+export type MenuLine = S["MenuLineOut"];
 
 export function createApiClient(baseUrl: string, fetchImpl?: typeof fetch) {
   return createClient<paths>({

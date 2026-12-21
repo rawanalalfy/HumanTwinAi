@@ -42,6 +42,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/menu-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Menu Check
+         * @description Check each dish of a menu against the twin. Nothing is created or saved.
+         */
+        post: operations["menu_check_api_v1_assistant_menu_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant/quick-add": {
         parameters: {
             query?: never;
@@ -890,6 +910,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Latest
+         * @description The newest plans first.
+         */
+        get: operations["latest_api_v1_plans_get"];
+        put?: never;
+        /**
+         * Make
+         * @description Plan up to 7 days of meals. Queues the work; poll GET /plans/{id} until the status is not "queued".
+         */
+        post: operations["make_api_v1_plans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plans/{plan_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_api_v1_plans__plan_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -1026,6 +1087,23 @@ export interface paths {
          * @description A period of the user's own days (the last 7 by default).
          */
         get: operations["progress_api_v1_progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/vitamin-k": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vitamin K */
+        get: operations["vitamin_k_api_v1_progress_vitamin_k_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1969,6 +2047,25 @@ export interface components {
             /** Unit */
             unit: string;
         };
+        /** DayVkOut */
+        DayVkOut: {
+            /** Complete */
+            complete: boolean;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Meals */
+            meals: components["schemas"]["MealVkOut"][];
+            /** Missing From */
+            missing_from: string[];
+            /**
+             * Value
+             * @description Null when no meal is logged: unknown, not zero
+             */
+            value: number | null;
+        };
         /**
          * DeclaredList
          * @description `unknown` (not answered), `none` (explicitly none) or `listed` (at least one item).
@@ -2614,16 +2711,6 @@ export interface components {
              */
             twin_version: number | null;
         };
-        /** LabelOut */
-        LabelOut: {
-            /**
-             * Note
-             * @default Text from this product's label, as the source wrote it. It is not a schedule or advice and has not been reviewed by a clinician. Keep taking your medicine as prescribed.
-             */
-            note: string;
-            /** Statements */
-            statements: components["schemas"]["LabelStatement"][];
-        };
         /** LabelStatement */
         LabelStatement: {
             /**
@@ -2642,6 +2729,17 @@ export interface components {
              * @description Label text exactly as in the source
              */
             text: string;
+        };
+        /** LevelOut */
+        LevelOut: {
+            /** High */
+            high: number;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Url */
+            url: string;
         };
         /** LifestyleOut */
         LifestyleOut: {
@@ -2952,6 +3050,30 @@ export interface components {
              */
             status: "current" | "replaced" | "deleted";
         };
+        /** MealVkOut */
+        MealVkOut: {
+            /** Complete */
+            complete: boolean;
+            /**
+             * High
+             * @description At or above the food-label level for one meal
+             */
+            high: boolean;
+            /**
+             * Meal Id
+             * Format: uuid
+             */
+            meal_id: string;
+            /** Meal Type */
+            meal_type: string | null;
+            /**
+             * Top Food
+             * @description The food with the most vitamin K in this meal
+             */
+            top_food: string | null;
+            /** Value */
+            value: number | null;
+        };
         /** MeasuredFitOut */
         MeasuredFitOut: {
             /** Count */
@@ -3034,7 +3156,7 @@ export interface components {
              * @enum {string}
              */
             interaction_check: "READY" | "UNRESOLVED" | "NOT_APPLICABLE";
-            label?: components["schemas"]["LabelOut"] | null;
+            label?: components["schemas"]["app__records__medications__LabelOut"] | null;
             /**
              * Matching Status
              * @enum {string}
@@ -3067,6 +3189,55 @@ export interface components {
             medication: components["schemas"]["MedicationOut"];
             /** Twin Version */
             twin_version: number | null;
+        };
+        /** MenuCheckOut */
+        MenuCheckOut: {
+            /** Lines */
+            lines: components["schemas"]["MenuLineOut"][];
+            /** Note */
+            note: string;
+            /** Twin Version */
+            twin_version: number;
+        };
+        /** MenuIn */
+        MenuIn: {
+            /**
+             * Local Time
+             * Format: date-time
+             */
+            local_time: string;
+            /**
+             * Text
+             * @description One dish per line; prices are ignored
+             */
+            text: string;
+        };
+        /** MenuLineOut */
+        MenuLineOut: {
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /**
+             * From Catalogue
+             * @description A dish matched a catalogue meal; its usual recipe was checked
+             */
+            from_catalogue: boolean;
+            /**
+             * Matched
+             * @description Dishes and foods recognised in the line
+             */
+            matched: string[];
+            /** Not Recognised */
+            not_recognised: string[];
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "conflict" | "ask" | "no_conflict_found" | "not_recognised";
+            /**
+             * Text
+             * @description The line as read, without its price
+             */
+            text: string;
         };
         /** ModelOut */
         ModelOut: {
@@ -3328,6 +3499,161 @@ export interface components {
              * @description How many of the portion
              */
             quantity?: number | string | null;
+        };
+        /** PlanCheckOut */
+        PlanCheckOut: {
+            /** Check Type */
+            check_type: string;
+            /**
+             * Result
+             * @enum {string}
+             */
+            result: "PASSED" | "FAILED" | "UNRESOLVED" | "NOT_APPLICABLE" | "ERROR";
+            /** Text */
+            text: string;
+        };
+        /** PlanDayOut */
+        PlanDayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Nutrients
+             * @description The planned meals of the day added up; unknown parts stay unknown
+             */
+            nutrients: components["schemas"]["NutrientOut"][];
+            /** Slots */
+            slots: components["schemas"]["PlanSlotOut"][];
+        };
+        /** PlanIn */
+        PlanIn: {
+            /**
+             * Days
+             * @default 7
+             */
+            days: number;
+            /**
+             * Local Time
+             * Format: date-time
+             * @description The device's time: the plan starts the next day by default
+             */
+            local_time: string;
+            /** Meal Types */
+            meal_types?: ("breakfast" | "lunch" | "dinner")[];
+            /**
+             * Start Date
+             * @description First planned day; today or later
+             */
+            start_date?: string | null;
+        };
+        /** PlanItemOut */
+        PlanItemOut: {
+            /** Category */
+            category: string | null;
+            /** Fdc Id */
+            fdc_id: string;
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Food Name */
+            food_name: string;
+            /** Grams */
+            grams: number;
+            /** Name */
+            name: string;
+        };
+        /** PlanMealOut */
+        PlanMealOut: {
+            /**
+             * Catalogue Meal Id
+             * Format: uuid
+             */
+            catalogue_meal_id: string;
+            /** Items */
+            items: components["schemas"]["PlanItemOut"][];
+            /** Name */
+            name: string;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Nutrients */
+            nutrients: components["schemas"]["NutrientOut"][];
+            /** Reviewed */
+            reviewed: boolean;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Current Twin Version */
+            current_twin_version: number;
+            /** Days */
+            days: components["schemas"]["PlanDayOut"][];
+            /** Days Requested */
+            days_requested: number;
+            /** Engine */
+            engine: {
+                [key: string]: unknown;
+            } | null;
+            /** Fix */
+            fix: string | null;
+            /** Meal Types */
+            meal_types: ("breakfast" | "lunch" | "dinner")[];
+            /** Message */
+            message: string | null;
+            /**
+             * Outdated
+             * @description The twin changed after the plan was made: make a new one
+             */
+            outdated: boolean;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /** Shopping */
+            shopping: components["schemas"]["ShoppingRowOut"][];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "done" | "needs_information" | "failed";
+            /** Twin Version */
+            twin_version: number;
+        };
+        /** PlanSlotOut */
+        PlanSlotOut: {
+            /** Checks */
+            checks: components["schemas"]["PlanCheckOut"][];
+            meal: components["schemas"]["PlanMealOut"] | null;
+            /**
+             * Meal Type
+             * @enum {string}
+             */
+            meal_type: "breakfast" | "lunch" | "dinner";
+            /** Message */
+            message: string | null;
+            /**
+             * Reasons
+             * @description Why this meal was ranked first among the allowed ones
+             */
+            reasons: string[];
+            /**
+             * Status
+             * @description RELEASED when a meal passed every check; otherwise why no meal is planned
+             */
+            status: string;
         };
         /** PortionOut */
         PortionOut: {
@@ -4107,6 +4433,30 @@ export interface components {
              */
             invites: components["schemas"]["InviteOut"][];
         };
+        /** ShoppingRowOut */
+        ShoppingRowOut: {
+            /** Category */
+            category: string | null;
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /**
+             * Food Name
+             * @description The FoodData Central food
+             */
+            food_name: string;
+            /**
+             * Grams
+             * @description Grams in the planned meals as eaten (some are cooked weights)
+             */
+            grams: number;
+            /** Meals */
+            meals: number;
+            /** Name */
+            name: string;
+        };
         /** SideOut */
         SideOut: {
             /** Complete */
@@ -4252,6 +4602,20 @@ export interface components {
              * @example user
              */
             record_type: string;
+        };
+        /** SpreadOut */
+        SpreadOut: {
+            /**
+             * Days Counted
+             * @description Days with meals whose vitamin K is fully known
+             */
+            days_counted: number;
+            /** Highest */
+            highest: number | null;
+            /** Lowest */
+            lowest: number | null;
+            /** Median */
+            median: number | null;
         };
         /** StepsIn */
         StepsIn: {
@@ -4527,6 +4891,27 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** VitaminKOut */
+        VitaminKOut: {
+            /** Applies */
+            applies: boolean;
+            /**
+             * Days
+             * @description Oldest first
+             */
+            days: components["schemas"]["DayVkOut"][];
+            /** Labels */
+            labels: components["schemas"]["app__progress__vitamin_k__LabelOut"][];
+            level: components["schemas"]["LevelOut"] | null;
+            /**
+             * Reason
+             * @description Why the tracker is not shown, when it does not apply
+             */
+            reason: string | null;
+            spread: components["schemas"]["SpreadOut"];
+            /** Unit */
+            unit: string;
+        };
         /** WeightEffectOut */
         WeightEffectOut: {
             /**
@@ -4632,6 +5017,28 @@ export interface components {
             /** Value Kg */
             value_kg: number;
         };
+        /** LabelOut */
+        app__progress__vitamin_k__LabelOut: {
+            /** Medication */
+            medication: string;
+            /** Source Url */
+            source_url: string;
+            /**
+             * Text
+             * @description The label's own words
+             */
+            text: string;
+        };
+        /** LabelOut */
+        app__records__medications__LabelOut: {
+            /**
+             * Note
+             * @default Text from this product's label, as the source wrote it. It is not a schedule or advice and has not been reviewed by a clinician. Keep taking your medicine as prescribed.
+             */
+            note: string;
+            /** Statements */
+            statements: components["schemas"]["LabelStatement"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -4734,6 +5141,57 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    menu_check_api_v1_assistant_menu_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MenuIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MenuCheckOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8126,6 +8584,211 @@ export interface operations {
             };
         };
     };
+    latest_api_v1_plans_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    make_api_v1_plans_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    read_api_v1_plans__plan_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                plan_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_profile_api_v1_profile_get: {
         parameters: {
             query?: never;
@@ -8650,6 +9313,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    vitamin_k_api_v1_progress_vitamin_k_get: {
+        parameters: {
+            query: {
+                local_time: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VitaminKOut"];
                 };
             };
             /** @description Unauthorized */
