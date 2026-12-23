@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Share } from 'react-native';
 
@@ -12,6 +13,7 @@ import { fonts } from '@/theme/tokens';
 
 export default function WeeklyReportScreen() {
   const [{ start, end }] = useState(() => weekRange(new Date()));
+  const router = useRouter();
   const { user } = useAuth();
   const progress = useProgress(start, end);
   const versions = useTwinVersions();
@@ -62,6 +64,7 @@ export default function WeeklyReportScreen() {
             title="Share the report"
             onPress={() => void Share.share({ message: text, title: 'HumanTwin weekly report' })}
           />
+          <Button testID="see-story" kind="secondary" title="See it as a story" onPress={() => router.push('/story')} />
           <Txt variant="caption">A dietitian you share your twin with can also see these records in their portal.</Txt>
         </>
       ) : null}

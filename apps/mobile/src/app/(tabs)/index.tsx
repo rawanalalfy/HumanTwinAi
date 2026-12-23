@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import {
   CalendarDays,
   Camera,
+  ChefHat,
   ChevronRight,
   FileText,
   Footprints,
@@ -16,6 +17,7 @@ import {
   Moon,
   Plus,
   Scale,
+  Sparkles,
   UserRound,
   UtensilsCrossed,
 } from 'lucide-react-native';
@@ -216,6 +218,10 @@ export default function TodayScreen() {
             label="Weekly report"
             onPress={() => router.push('/report')}
           />
+        </View>
+        <View style={styles.actions}>
+          <ActionTile testID="tool-cook" icon={ChefHat} label="Cook now" onPress={() => router.push('/cook')} />
+          <ActionTile testID="tool-story" icon={Sparkles} label="My week" onPress={() => router.push('/story')} />
         </View>
       </View>
 

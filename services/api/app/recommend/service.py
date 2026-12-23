@@ -150,7 +150,8 @@ async def store(
     result: dict[str, Any] = {
         "message": out.message, "fix": out.fix, "checked_meal": out.checked.name if out.checked else None,
         "considered": [
-            {"meal": x.excluded.candidate.name, "outcome": x.excluded.outcome, "reason": x.excluded.reason}
+            {"meal": x.excluded.candidate.name, "outcome": x.excluded.outcome, "reason": x.excluded.reason,
+             "catalogue_meal_id": str(x.excluded.candidate.meal_id)}
             for x in out.considered
         ],
         "timing": out.run.timing if out.run and out.pick else [],

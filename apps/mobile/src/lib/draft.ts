@@ -1,13 +1,16 @@
 /** A meal the assistant prepared, handed to the meal form once. It lives in memory only and is never saved. */
 import type { MealFormInitial } from '@/components/meal';
 
-let draft: MealFormInitial | null = null;
+/** `by` names what prepared the meal, for the sentence above the form; the assistant when it is not given. */
+type Draft = MealFormInitial & { by?: string };
 
-export function setMealDraft(d: MealFormInitial) {
+let draft: Draft | null = null;
+
+export function setMealDraft(d: Draft) {
   draft = d;
 }
 
-export function takeMealDraft(): MealFormInitial | null {
+export function takeMealDraft(): Draft | null {
   const d = draft;
   draft = null;
   return d;

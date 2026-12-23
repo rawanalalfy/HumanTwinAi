@@ -85,6 +85,9 @@ function Routes() {
         <Stack.Screen name="menu" options={{ title: 'Menu check' }} />
         <Stack.Screen name="vitamin-k" options={{ title: 'Vitamin K' }} />
         <Stack.Screen name="report" options={{ title: 'Weekly report' }} />
+        <Stack.Screen name="cook" options={{ title: 'Cook with what I have' }} />
+        <Stack.Screen name="fix" options={{ title: 'Fix my plate' }} />
+        <Stack.Screen name="story" options={{ headerShown: false, animation: 'fade' }} />
         <Stack.Screen name="sharing" options={{ title: 'Share with a dietitian' }} />
         <Stack.Screen name="assistant" options={{ title: 'Assistant' }} />
         <Stack.Screen name="delete-account" options={{ title: 'Delete my account' }} />

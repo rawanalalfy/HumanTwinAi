@@ -111,6 +111,7 @@ class ConsideredOut(BaseModel):
     meal: str
     outcome: Literal["RULE_EXCLUDED", "REJECTED", "RANKED_OUT", "BLOCKED", "NOT_CLEARED"]
     reason: str
+    catalogue_meal_id: uuid.UUID | None = Field(default=None, description="Null on suggestions stored before Dec 2026")
 
 
 class LifestyleRecordOut(BaseModel):

@@ -1312,6 +1312,19 @@
       },
       "ConsideredOut": {
         "properties": {
+          "catalogue_meal_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null on suggestions stored before Dec 2026",
+            "title": "Catalogue Meal Id"
+          },
           "meal": {
             "title": "Meal",
             "type": "string"
@@ -1338,6 +1351,200 @@
           "reason"
         ],
         "title": "ConsideredOut",
+        "type": "object"
+      },
+      "CookIn": {
+        "properties": {
+          "have": {
+            "description": "Foods in the kitchen, from GET /plate/kitchen",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "title": "Have",
+            "type": "array"
+          },
+          "local_time": {
+            "format": "date-time",
+            "title": "Local Time",
+            "type": "string"
+          },
+          "meal_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "breakfast",
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meal Type"
+          }
+        },
+        "required": [
+          "have",
+          "local_time"
+        ],
+        "title": "CookIn",
+        "type": "object"
+      },
+      "CookMealOut": {
+        "properties": {
+          "catalogue_meal_id": {
+            "format": "uuid",
+            "title": "Catalogue Meal Id",
+            "type": "string"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meal_types": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Meal Types",
+            "type": "array"
+          },
+          "missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The one ingredient that was not ticked",
+            "title": "Missing"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why this meal is not offered",
+            "title": "Reason"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/TotalsOut"
+          }
+        },
+        "required": [
+          "catalogue_meal_id",
+          "name",
+          "name_ar",
+          "meal_types",
+          "items",
+          "totals",
+          "missing",
+          "checks",
+          "reason"
+        ],
+        "title": "CookMealOut",
+        "type": "object"
+      },
+      "CookOut": {
+        "properties": {
+          "almost": {
+            "items": {
+              "$ref": "#/components/schemas/CookMealOut"
+            },
+            "title": "Almost",
+            "type": "array"
+          },
+          "blocked": {
+            "items": {
+              "$ref": "#/components/schemas/CookMealOut"
+            },
+            "title": "Blocked",
+            "type": "array"
+          },
+          "fix": {
+            "anyOf": [
+              {
+                "enum": [
+                  "about",
+                  "allergies",
+                  "medications",
+                  "preferences"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "ready": {
+            "items": {
+              "$ref": "#/components/schemas/CookMealOut"
+            },
+            "title": "Ready",
+            "type": "array"
+          },
+          "twin_version": {
+            "title": "Twin Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "twin_version",
+          "ready",
+          "almost",
+          "blocked",
+          "message",
+          "fix"
+        ],
+        "title": "CookOut",
         "type": "object"
       },
       "CountsOut": {
@@ -2340,6 +2547,143 @@
         "title": "FeedbackSavedOut",
         "type": "object"
       },
+      "FixPlateIn": {
+        "properties": {
+          "catalogue_meal_id": {
+            "format": "uuid",
+            "title": "Catalogue Meal Id",
+            "type": "string"
+          },
+          "local_time": {
+            "description": "The phone's clock with its UTC offset",
+            "format": "date-time",
+            "title": "Local Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalogue_meal_id",
+          "local_time"
+        ],
+        "title": "FixPlateIn",
+        "type": "object"
+      },
+      "FixPlateOut": {
+        "properties": {
+          "catalogue_meal_id": {
+            "format": "uuid",
+            "title": "Catalogue Meal Id",
+            "type": "string"
+          },
+          "changed_checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Changed Checks",
+            "type": "array"
+          },
+          "changed_items": {
+            "description": "The whole changed meal; empty when no fix was found",
+            "items": {
+              "$ref": "#/components/schemas/SuggestedItemOut"
+            },
+            "title": "Changed Items",
+            "type": "array"
+          },
+          "changed_totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TotalsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/PlateChangeOut"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/CheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SuggestedItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meal": {
+            "title": "Meal",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "problems": {
+            "description": "Why the meal does not pass as it is",
+            "items": {
+              "type": "string"
+            },
+            "title": "Problems",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "fixed",
+              "passes_already",
+              "not_the_plate",
+              "no_fix_found",
+              "check_failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "tried": {
+            "description": "How many changes were tried, smallest first",
+            "title": "Tried",
+            "type": "integer"
+          },
+          "twin_version": {
+            "title": "Twin Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "twin_version",
+          "catalogue_meal_id",
+          "meal",
+          "items",
+          "problems",
+          "checks",
+          "message",
+          "tried",
+          "changes",
+          "changed_items",
+          "changed_totals",
+          "changed_checks",
+          "notes"
+        ],
+        "title": "FixPlateOut",
+        "type": "object"
+      },
       "FoodHit": {
         "properties": {
           "category": {
@@ -3306,6 +3650,58 @@
           "name"
         ],
         "title": "KgEntity",
+        "type": "object"
+      },
+      "KitchenFoodOut": {
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "food_id": {
+            "format": "uuid",
+            "title": "Food Id",
+            "type": "string"
+          },
+          "meals": {
+            "title": "Meals",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "food_id",
+          "name",
+          "category",
+          "meals"
+        ],
+        "title": "KitchenFoodOut",
+        "type": "object"
+      },
+      "KitchenOut": {
+        "properties": {
+          "foods": {
+            "items": {
+              "$ref": "#/components/schemas/KitchenFoodOut"
+            },
+            "title": "Foods",
+            "type": "array"
+          }
+        },
+        "required": [
+          "foods"
+        ],
+        "title": "KitchenOut",
         "type": "object"
       },
       "LabIn": {
@@ -5933,6 +6329,30 @@
           "message"
         ],
         "title": "PlanSlotOut",
+        "type": "object"
+      },
+      "PlateChangeOut": {
+        "properties": {
+          "from_grams": {
+            "title": "From Grams",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "to_grams": {
+            "description": "0 means it is left out",
+            "title": "To Grams",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "from_grams",
+          "to_grams"
+        ],
+        "title": "PlateChangeOut",
         "type": "object"
       },
       "PortionOut": {
@@ -14906,6 +15326,227 @@
         "summary": "Read",
         "tags": [
           "plans"
+        ]
+      }
+    },
+    "/api/v1/plate/cook": {
+      "post": {
+        "description": "Meals the ticked foods are enough for, meals one ingredient short, and those a check keeps out.",
+        "operationId": "cook_api_v1_plate_cook_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CookIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CookOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cook",
+        "tags": [
+          "plate"
+        ]
+      }
+    },
+    "/api/v1/plate/fix": {
+      "post": {
+        "description": "The smallest change of amounts with which a catalogue meal passes every check, or why there is none.",
+        "operationId": "fix_plate_api_v1_plate_fix_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FixPlateIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FixPlateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fix Plate",
+        "tags": [
+          "plate"
+        ]
+      }
+    },
+    "/api/v1/plate/kitchen": {
+      "get": {
+        "description": "Every food the catalogue's recipes use, once.",
+        "operationId": "kitchen_api_v1_plate_kitchen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KitchenOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kitchen",
+        "tags": [
+          "plate"
         ]
       }
     },

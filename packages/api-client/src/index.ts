@@ -92,6 +92,11 @@ export type ShoppingRow = S["ShoppingRowOut"];
 export type VitaminK = S["VitaminKOut"];
 export type MenuCheck = S["MenuCheckOut"];
 export type MenuLine = S["MenuLineOut"];
+export type FixPlate = S["FixPlateOut"];
+export type Kitchen = S["KitchenOut"];
+export type KitchenFood = S["KitchenFoodOut"];
+export type Cook = S["CookOut"];
+export type CookMeal = S["CookMealOut"];
 
 export function createApiClient(baseUrl: string, fetchImpl?: typeof fetch) {
   return createClient<paths>({

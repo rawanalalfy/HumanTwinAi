@@ -3,13 +3,15 @@
  * There is no overall verdict on the screen: only which checks passed, on which twin version.
  */
 import type { Recommendation, RecommendationCheck } from '@humantwin/api-client';
-import { ChevronDown, ChevronUp } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { ChevronDown, ChevronUp, Wand2 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Notice, Pill } from '@/components/form';
 import { SourceLink, TotalsSummary } from '@/components/meal';
 import { Card, Txt } from '@/components/ui';
+import { WhyMap } from '@/components/whyMap';
 import { CHECK_LABEL, OUTCOME_LABEL, RESULT_LABEL, describeReference, resultTone } from '@/lib/recommend';
 import { colors, fonts, minTouch, radius, space } from '@/theme/tokens';
 
@@ -87,6 +89,23 @@ export function Section({ title, children, testID }: { title: string; children: 
   );
 }
 
+/** Opens "Fix my plate" for a catalogue meal that a check kept out. */
+export function FixLink({ mealId }: { mealId: string }) {
+  const router = useRouter();
+  return (
+    <Pressable
+      testID="fix-plate"
+      accessibilityRole="button"
+      onPress={() => router.push({ pathname: '/fix', params: { meal: mealId } })}
+      style={styles.fixLink}>
+      <Wand2 color={colors.twinText} size={18} />
+      <Txt variant="bodySmall" style={{ color: colors.twinText, fontFamily: fonts.bodySemi }}>
+        Fix my plate
+      </Txt>
+    </Pressable>
+  );
+}
+
 export function Considered({ rec }: { rec: Recommendation }) {
   if (!rec.considered.length) return null;
   return (
@@ -100,6 +119,7 @@ export function Considered({ rec }: { rec: Recommendation }) {
             <Pill text={OUTCOME_LABEL[c.outcome]} tone={c.outcome === 'RANKED_OUT' ? 'neutral' : 'warn'} />
           </View>
           <Txt variant="caption">{c.reason}</Txt>
+          {c.catalogue_meal_id && c.outcome !== 'REJECTED' ? <FixLink mealId={c.catalogue_meal_id} /> : null}
         </View>
       ))}
     </Section>
@@ -187,6 +207,9 @@ export function RecommendationCard({ rec, actions }: { rec: Recommendation; acti
           </Txt>
         ))}
       </View>
+      <Section title="See why, as a picture" testID="why-picture">
+        <WhyMap checks={rec.checks} items={meal.items} twinVersion={rec.twin_version} />
+      </Section>
       <View style={{ gap: space.sm }} testID="limitations">
         <Txt variant="bodySmall" style={{ color: colors.ink, fontFamily: fonts.bodySemi }}>
           What to know
@@ -245,5 +268,6 @@ const styles = StyleSheet.create({
   chipOpen: { borderColor: colors.twin },
   detail: { backgroundColor: colors.bg, borderRadius: radius.button, padding: space.md, gap: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs },
+  fixLink: { minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   sectionHead: { minHeight: minTouch, flexDirection: 'row', alignItems: 'center', gap: space.sm },
 });

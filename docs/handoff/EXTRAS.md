@@ -72,6 +72,36 @@ Add meal with that type already chosen (`/meals/add?meal_type=lunch`). Nothing t
   at in the simulator. The portal's new screens were tested by component and API tests, not looked at in a browser.
 - New dependencies: none.
 
+## Five additions, 23 Dec 2026
+
+Only added to; no existing screen lost anything. New: two tiles under Tools ("Cook now", "My week"), a "See why, as a
+picture" fold on suggestions, a "Fix my plate" link beside meals a check kept out, a microphone in the assistant.
+
+- **Fix my plate** (`app/recommend/plate.py`, `POST /plate/fix`, `/fix`). Tries less of an ingredient (3/4, 1/2, 1/4, none),
+  a smaller portion (3/4, 1/2), then two ingredients; fewest ingredients touched first, then fewest grams. Totals are
+  recalculated and every check and dietary rule runs again on each. The steps and the limits (at least half the plate
+  and two foods stay) are product choices, not nutrition advice. It never:
+  - works around a **medicine** check. A first version offered "three quarters of the tomato" to someone on warfarin, to
+    get under 24 µg of vitamin K. That question belongs to a pharmacist, so it now stops and says so;
+  - leaves out the food a dish is named after (cod in "Baked cod with potatoes");
+  - swaps foods: no source on file says what can replace what.
+- **Cook with what I have** (`GET /plate/kitchen`, `POST /plate/cook`, `/cook`). Ready now, one ingredient away (grouped by
+  what to get), and not offered because of a check. Foods are shown by shopping name, so eggs are one entry.
+  "Remember these foods" adds to "Foods I can get easily" and never removes.
+- **Why, as a picture** (`components/whyMap.tsx`). Your record, the food, the check, its source; tap a step. The person's
+  record is shown only while the twin is still on the version that was checked.
+- **My week** (`/story`, `lib/story.ts`). Cards over the hologram, moved by hand only. "Closest to your references" compares
+  complete days only. Cards without data are left out. The report for the dietitian is unchanged.
+- **Log by talking**. The button opens the keyboard and explains the phone's own dictation key; the app receives words, not
+  sound. The app does not record. Own recording would need expo-audio and an outside speech service.
+- Fixed on the way: the keyboard covered the assistant's message box.
+- Both plate endpoints read and answer; nothing is stored, like the menu check. The answer names its twin version.
+- Checked: backend 811 passed, 1 skipped; app 155; portal 11; five Maestro flows; each screen looked at in the simulator.
+- Known: the simulator draws the hologram in software and falls behind, so its light can be late or stop there (the time
+  machine too). Speech was not tried: the sentence was typed. Both need a real phone. The demo person takes warfarin, so
+  Fix my plate finds no fix for them; show it with a person who has an allergy and no medicine.
+- New dependencies: none.
+
 ## Not done
 
 - A menu from a photo (it would need text reading from an image: a new model or dependency).

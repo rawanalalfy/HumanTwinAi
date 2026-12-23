@@ -50,7 +50,7 @@ export default function AddMealScreen() {
     <Page intro="Enter what you ate by hand. Nutrients come from USDA FoodData Central; unknown values stay unknown.">
       {draft ? (
         <Notice>
-          {`The assistant prepared these foods. Check each one${
+          {`${draft.by ?? 'The assistant'} prepared these foods. Check each one${
             blank.length ? `, and enter the grams for: ${blank.join(', ')}` : ' and its grams'
           }. Nothing is saved until you confirm.`}
         </Notice>

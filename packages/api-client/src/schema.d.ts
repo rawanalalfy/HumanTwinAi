@@ -951,6 +951,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plate/cook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cook
+         * @description Meals the ticked foods are enough for, meals one ingredient short, and those a check keeps out.
+         */
+        post: operations["cook_api_v1_plate_cook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plate/fix": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fix Plate
+         * @description The smallest change of amounts with which a catalogue meal passes every check, or why there is none.
+         */
+        post: operations["fix_plate_api_v1_plate_fix_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/plate/kitchen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kitchen
+         * @description Every food the catalogue's recipes use, once.
+         */
+        get: operations["kitchen_api_v1_plate_kitchen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/profile": {
         parameters: {
             query?: never;
@@ -1926,6 +1986,11 @@ export interface components {
         };
         /** ConsideredOut */
         ConsideredOut: {
+            /**
+             * Catalogue Meal Id
+             * @description Null on suggestions stored before Dec 2026
+             */
+            catalogue_meal_id?: string | null;
             /** Meal */
             meal: string;
             /**
@@ -1935,6 +2000,65 @@ export interface components {
             outcome: "RULE_EXCLUDED" | "REJECTED" | "RANKED_OUT" | "BLOCKED" | "NOT_CLEARED";
             /** Reason */
             reason: string;
+        };
+        /** CookIn */
+        CookIn: {
+            /**
+             * Have
+             * @description Foods in the kitchen, from GET /plate/kitchen
+             */
+            have: string[];
+            /**
+             * Local Time
+             * Format: date-time
+             */
+            local_time: string;
+            /** Meal Type */
+            meal_type?: ("breakfast" | "lunch" | "dinner" | "snack") | null;
+        };
+        /** CookMealOut */
+        CookMealOut: {
+            /**
+             * Catalogue Meal Id
+             * Format: uuid
+             */
+            catalogue_meal_id: string;
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /** Items */
+            items: components["schemas"]["SuggestedItemOut"][];
+            /** Meal Types */
+            meal_types: string[];
+            /**
+             * Missing
+             * @description The one ingredient that was not ticked
+             */
+            missing: string | null;
+            /** Name */
+            name: string;
+            /** Name Ar */
+            name_ar: string | null;
+            /**
+             * Reason
+             * @description Why this meal is not offered
+             */
+            reason: string | null;
+            totals: components["schemas"]["TotalsOut"];
+        };
+        /** CookOut */
+        CookOut: {
+            /** Almost */
+            almost: components["schemas"]["CookMealOut"][];
+            /** Blocked */
+            blocked: components["schemas"]["CookMealOut"][];
+            /** Fix */
+            fix: ("about" | "allergies" | "medications" | "preferences") | null;
+            /** Message */
+            message: string | null;
+            /** Ready */
+            ready: components["schemas"]["CookMealOut"][];
+            /** Twin Version */
+            twin_version: number;
         };
         /** CountsOut */
         CountsOut: {
@@ -2336,6 +2460,65 @@ export interface components {
             /** Twin Version */
             twin_version: number | null;
         };
+        /** FixPlateIn */
+        FixPlateIn: {
+            /**
+             * Catalogue Meal Id
+             * Format: uuid
+             */
+            catalogue_meal_id: string;
+            /**
+             * Local Time
+             * Format: date-time
+             * @description The phone's clock with its UTC offset
+             */
+            local_time: string;
+        };
+        /** FixPlateOut */
+        FixPlateOut: {
+            /**
+             * Catalogue Meal Id
+             * Format: uuid
+             */
+            catalogue_meal_id: string;
+            /** Changed Checks */
+            changed_checks: components["schemas"]["CheckOut"][];
+            /**
+             * Changed Items
+             * @description The whole changed meal; empty when no fix was found
+             */
+            changed_items: components["schemas"]["SuggestedItemOut"][];
+            changed_totals: components["schemas"]["TotalsOut"] | null;
+            /** Changes */
+            changes: components["schemas"]["PlateChangeOut"][];
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /** Items */
+            items: components["schemas"]["SuggestedItemOut"][];
+            /** Meal */
+            meal: string;
+            /** Message */
+            message: string;
+            /** Notes */
+            notes: string[];
+            /**
+             * Problems
+             * @description Why the meal does not pass as it is
+             */
+            problems: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "fixed" | "passes_already" | "not_the_plate" | "no_fix_found" | "check_failed";
+            /**
+             * Tried
+             * @description How many changes were tried, smallest first
+             */
+            tried: number;
+            /** Twin Version */
+            twin_version: number;
+        };
         /** FoodHit */
         FoodHit: {
             /** Category */
@@ -2661,6 +2844,25 @@ export interface components {
             name: string | null;
             /** Status */
             status: string | null;
+        };
+        /** KitchenFoodOut */
+        KitchenFoodOut: {
+            /** Category */
+            category: string | null;
+            /**
+             * Food Id
+             * Format: uuid
+             */
+            food_id: string;
+            /** Meals */
+            meals: number;
+            /** Name */
+            name: string;
+        };
+        /** KitchenOut */
+        KitchenOut: {
+            /** Foods */
+            foods: components["schemas"]["KitchenFoodOut"][];
         };
         /** LabIn */
         LabIn: {
@@ -3654,6 +3856,18 @@ export interface components {
              * @description RELEASED when a meal passed every check; otherwise why no meal is planned
              */
             status: string;
+        };
+        /** PlateChangeOut */
+        PlateChangeOut: {
+            /** From Grams */
+            from_grams: number;
+            /** Name */
+            name: string;
+            /**
+             * To Grams
+             * @description 0 means it is left out
+             */
+            to_grams: number;
         };
         /** PortionOut */
         PortionOut: {
@@ -8757,6 +8971,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cook_api_v1_plate_cook_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CookIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CookOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    fix_plate_api_v1_plate_fix_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FixPlateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FixPlateOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    kitchen_api_v1_plate_kitchen_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenOut"];
                 };
             };
             /** @description Unauthorized */

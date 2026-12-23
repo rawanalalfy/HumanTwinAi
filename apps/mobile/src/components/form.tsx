@@ -1,6 +1,6 @@
 /** Form building blocks: buttons, fields, chips, rows and notices (docs/plan/08_UX_UI_GUIDELINES.md). */
 import { ChevronRight, X } from 'lucide-react-native';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode, type ComponentRef, type Ref } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { Txt } from '@/components/ui';
@@ -68,7 +68,12 @@ export function Field({
   hint,
   error,
   ...input
-}: TextInputProps & { label: string; hint?: string; error?: string | null }) {
+}: TextInputProps & {
+  label: string;
+  hint?: string;
+  error?: string | null;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+}) {
   return (
     <View style={styles.field}>
       <Txt variant="caption" style={styles.label}>
