@@ -6625,8 +6625,16 @@
             "type": "string"
           },
           "meal": {
-            "title": "Meal",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no meal passed the checks (status WITHHELD)",
+            "title": "Meal"
           },
           "meal_type": {
             "anyOf": [
@@ -6638,6 +6646,18 @@
               }
             ],
             "title": "Meal Type"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no meal was released",
+            "title": "Message"
           },
           "patient_id": {
             "format": "uuid",
@@ -11901,7 +11921,7 @@
     },
     "/api/v1/dietitian/patients/{patient_id}/recommendations": {
       "get": {
-        "description": "Suggestions that ended with a meal, newest first, each with its review if it has one.",
+        "description": "Suggestions, newest first, each with its review if it has one. Also requests no meal passed the checks for.",
         "operationId": "patient_recommendations_api_v1_dietitian_patients__patient_id__recommendations_get",
         "parameters": [
           {

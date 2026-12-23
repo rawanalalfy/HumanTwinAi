@@ -119,6 +119,16 @@ def test_week_plan_never_plans_a_recorded_allergen(client: TestClient) -> None:
     assert planned and PEANUT_MEAL not in planned
 
 
+def test_a_whole_week_repeats_no_meal(client: TestClient) -> None:
+    plan = make_plan(client, person(client), days=7)
+    meals = [s["meal"] for d in plan["days"] for s in d["slots"]]
+    assert len(meals) == 21 and all(meals)
+    assert len({m["catalogue_meal_id"] for m in meals}) == 21
+    assert all(
+        c["result"] in ("PASSED", "NOT_APPLICABLE") for d in plan["days"] for s in d["slots"] for c in s["checks"]
+    )
+
+
 def test_week_plan_stops_when_allergies_are_unknown(client: TestClient) -> None:
     h = person(client)
     r = client.put("/api/v1/profile", json={"allergies": {"declared": "unknown"}}, headers=h | key())

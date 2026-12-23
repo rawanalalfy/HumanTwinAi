@@ -4,12 +4,12 @@ Read-only apart from the review. Every endpoint checks the permission and its sc
 """
 
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import ratelimit
@@ -57,7 +57,8 @@ class QueueItemOut(BaseModel):
     patient_id: uuid.UUID
     patient_name: str
     recommendation_id: uuid.UUID
-    meal: str
+    meal: str | None = Field(description="Null when no meal passed the checks (status WITHHELD)")
+    message: str | None = Field(default=None, description="Why no meal was released")
     meal_type: str | None
     local_date: date
     status: str
@@ -102,9 +103,22 @@ async def _patient(
     return CurrentUser(user_id=patient_id, role="user", session_id=me.session_id), permission
 
 
+WITHHELD_DAYS = 14  # an older request without a meal helps nobody any more
+
+
+def _shown() -> Any:
+    """What the "recommendations" part covers: suggestions with a meal, and requests every meal was withheld from.
+    When a person only asked for one more option, they still have the first meal, so that is not listed."""
+    request = Recommendation.model_config_used["request"]
+    return or_(
+        Recommendation.status.in_(("RELEASED", "OUTDATED")),
+        and_(Recommendation.status == "WITHHELD", request["alternative_to"].astext.is_(None)),
+    )
+
+
 def _waiting(dietitian_id: uuid.UUID) -> Any:
-    """Suggestions of everybody who shares them now, with a meal and without a review. A dietitian's own revision is
-    not asked about again."""
+    """Suggestions of everybody who shares them now, without a review: those with a meal, and recent requests where
+    no meal passed. A dietitian's own revision is not asked about again."""
     return (
         select(Recommendation, UserRow.name)
         .join(SharingPermission, SharingPermission.user_id == Recommendation.user_id)
@@ -114,7 +128,11 @@ def _waiting(dietitian_id: uuid.UUID) -> Any:
             SharingPermission.dietitian_id == dietitian_id,
             SharingPermission.status == "active",
             SharingPermission.scopes.contains(["recommendations"]),
-            Recommendation.status.in_(("RELEASED", "OUTDATED")),
+            _shown(),
+            or_(
+                Recommendation.status != "WITHHELD",
+                Recommendation.created_at >= datetime.now(UTC) - timedelta(days=WITHHELD_DAYS),
+            ),
             ProfessionalReview.review_id.is_(None),
             Recommendation.model_config_used["request"]["revision_of"].astext.is_(None),
         )
@@ -206,7 +224,8 @@ async def queue(me: Me, db: DB) -> list[QueueItemOut]:
     return [
         QueueItemOut(
             patient_id=r.user_id, patient_name=name, recommendation_id=r.recommendation_id,
-            meal=meals[r.recommendation_id]["name"], meal_type=r.model_config_used["request"].get("meal_type"),
+            meal=meals.get(r.recommendation_id, {}).get("name"), message=r.withhold_reason,
+            meal_type=r.model_config_used["request"].get("meal_type"),
             local_date=r.model_config_used["request"]["local_date"], status=r.status, created_at=r.created_at,
         )
         for r, name in rows
@@ -288,11 +307,11 @@ async def _shared(db: AsyncSession, rec: Recommendation, scopes: list[str]) -> R
 
 @router.get("/patients/{patient_id}/recommendations", response_model=list[RecommendationOut], responses=ERRORS)
 async def patient_recommendations(patient_id: uuid.UUID, me: Me, db: DB) -> list[RecommendationOut]:
-    """Suggestions that ended with a meal, newest first, each with its review if it has one."""
+    """Suggestions, newest first, each with its review if it has one. Also requests no meal passed the checks for."""
     patient, permission = await _patient(db, me, patient_id, "recommendations")
     rows = await db.scalars(
         select(Recommendation)
-        .where(Recommendation.user_id == patient.user_id, Recommendation.status.in_(("RELEASED", "OUTDATED")))
+        .where(Recommendation.user_id == patient.user_id, _shown())
         .order_by(Recommendation.created_at.desc())
         .limit(LISTED)
     )
@@ -309,7 +328,7 @@ async def patient_recommendation(
     rec = await db.scalar(
         select(Recommendation).where(
             Recommendation.recommendation_id == recommendation_id, Recommendation.user_id == patient.user_id,
-            Recommendation.status.in_(("RELEASED", "OUTDATED")),
+            _shown(),
         )
     )  # fmt: skip
     if rec is None:
@@ -338,7 +357,15 @@ async def review(
             .with_for_update()
         )
         meal = (await _results(db, [recommendation_id])).get(recommendation_id)
-        if rec is None or rec.status not in ("RELEASED", "OUTDATED") or meal is None:
+        if rec is None:
+            raise not_shared()
+        asked = (rec.model_config_used or {})["request"]
+        if rec.status == "WITHHELD" and not asked.get("alternative_to"):
+            if body.decision != "revise":
+                text = "No meal was suggested, so there is nothing to approve or reject. You can propose a meal."
+                raise ApiError(409, "no_meal", text, "decision")
+            meal = {"meal_types": [asked["meal_type"]] if asked.get("meal_type") else []}
+        elif rec.status not in ("RELEASED", "OUTDATED") or meal is None:
             raise not_shared()
         if (rec.model_config_used or {})["request"].get("revision_of"):
             raise ApiError(409, "already_reviewed", "This meal already comes from a dietitian's review.")

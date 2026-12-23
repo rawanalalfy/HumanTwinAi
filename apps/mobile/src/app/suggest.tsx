@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { Button, Choice, FormError, Notice, Pill } from '@/components/form';
 import { FeedbackPanel } from '@/components/feedback';
-import { CheckChips, Considered, RecommendationCard } from '@/components/recommendation';
+import { CheckChips, Considered, RecommendationCard, ReviewNote } from '@/components/recommendation';
 import { Card, Page, Skeleton, Txt } from '@/components/ui';
 import type { ApiFailure } from '@/lib/api';
 import { MEAL_TYPES, guessMealType, localDate, localIso, mealTypeLabel, type MealType } from '@/lib/meals';
@@ -130,6 +130,7 @@ export default function SuggestScreen() {
             <Card testID={`state-${rec.status}`}>
               <Txt variant="heading">{STATE_TITLE[rec.status]}</Txt>
               <Notice tone="warn">{rec.message ?? ''}</Notice>
+              <ReviewNote rec={rec} />
               {rec.fix ? (
                 <Button testID="fix" title={FIX[rec.fix].label} onPress={() => router.push(FIX[rec.fix!].href)} />
               ) : null}

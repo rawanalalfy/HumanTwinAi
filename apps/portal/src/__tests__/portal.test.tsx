@@ -211,6 +211,20 @@ describe('review', () => {
     expect(key).toMatch(/^[0-9a-f]{32}$/);
   });
 
+  it('offers only a proposal when no meal passed the checks', async () => {
+    routes['GET /api/v1/dietitian/patients/p1/recommendations/r1'] = () => ({
+      ...rec,
+      status: 'WITHHELD',
+      meal: null,
+      message: 'Every meal goes over your sodium level today.',
+    });
+    render(<Review patient="p1" rec="r1" />);
+    expect(await screen.findByRole('heading', { name: 'Propose a meal' })).toBeTruthy();
+    expect(screen.getByText('Every meal goes over your sodium level today.')).toBeTruthy();
+    expect(screen.queryByLabelText('Approve')).toBeNull();
+    expect(screen.getByLabelText('Name of the meal')).toBeTruthy();
+  });
+
   it('shows why a changed meal was blocked, and sends nothing to the person', async () => {
     routes['POST /api/v1/dietitian/patients/p1/recommendations/r1/review'] = async (req) => {
       const b = (await req.json()) as { meal: { items: { food_id: string; grams: number }[] } };

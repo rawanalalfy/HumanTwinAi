@@ -1,6 +1,6 @@
 # Extra features after INC-08 (21 Dec 2026)
 
-Branch `ui-redesign`, committed locally, not pushed. Four features built on the existing rules; no new dependency.
+Branch `ui-redesign`, pushed to the `rawanalalfy` fork on 23 Dec 2026 as a backup; no pull request yet. Four features built on the existing rules; no new dependency.
 
 ## What was added
 
@@ -15,16 +15,16 @@ Branch `ui-redesign`, committed locally, not pushed. Four features built on the 
 
 - **Week plan.** Every slot (day and meal type) runs the same coordinator as one suggestion: dietary rules, dietitian
   rejections, allergies, medicines, clinical limits, ranking. Nothing is relaxed. Each planned day starts empty, and a
-  slot's limits count the meals planned before it that day. A meal is never planned twice on one day; meals of the two
-  days before count as recent (variety). When the obstacle is the person's record (for example allergies unknown), the
+  slot's limits count the meals planned before it that day. A meal is never planned twice on one day. When the obstacle is the person's record (for example allergies unknown), the
   plan stops with `needs_information` and the fix link, like a suggestion. The plan stores the twin version, safety
   engine, ranking and graph versions (NFR11). If the twin changes while it runs, it is made again; if it changes
   afterwards, the plan shows "outdated". No language model is used.
 - **Shopping list.** Only the planned grams added up, grouped by FDC category. The screen says the grams are amounts as
   eaten (some are cooked weights): no raw weights are invented. Each day also says snacks and drinks are not planned
   (three catalogue meals came to about 1,230 kcal a day for the demo account, below its reference).
-- **Menu check.** A restaurant's recipe and portions are never known, so no dish is cleared for allergies (rule 6):
-  the best a dish gets is "Ask the staff". A dish that names a recorded allergen, whose usual catalogue recipe contains
+- **Menu check.** A restaurant's recipe and portions are never known, so no dish is cleared for a recorded
+  allergy (rule 6): with recorded allergies the best a dish gets is "Ask the staff". With none recorded (the person said
+  "none") a dish can get "No conflict found", which is not a promise. A dish that names a recorded allergen, whose usual catalogue recipe contains
   one or breaks a dietary rule, or that the graph links to a recorded medicine is a conflict. No nutrition limit is
   applied (portion unknown). One check of each kind per dish: the worst result, with its reasons.
 - **Vitamin K.** Shown only when a recorded medicine's label says vitamin K in food may affect it (the same graph query
@@ -51,6 +51,26 @@ Under the rings, inside the "Eaten today" card, one row each for Breakfast, Lunc
 (`components/todayMeals.tsx`). A row lists the meals logged under it (time, first foods, energy); an empty row says
 "Not logged yet", never 0 kcal. Meals with no type appear under "Other" only when there are some. Each row's "+" opens
 Add meal with that type already chosen (`/meals/add?meal_type=lunch`). Nothing that was there before changed.
+
+## Gaps closed on 23 Dec 2026
+
+- **Catalogue: 39 → 90 meals** (51 new: 21 breakfasts, 21 lunches/dinners, 9 snacks). Grams are drafts, `reviewed: false`.
+  The graph links allergens to 14 source foods only, so a food made from one (feta, bread, cod) must name its source in
+  `contains`, or the allergy check would pass it silently. `tests/test_catalogue_allergens.py` checks every meal against
+  a hand-written word list. Cashew, pistachio and hazelnut are left out: the graph has no allergen link for them.
+- **Week plan** (`week-plan-2`): meals not yet in the plan are tried first. On the demo account: 8 different meals in 21
+  slots before, 21 after; about 1,290 kcal a day before, 1,475 after. More meals alone changed nothing. The days are
+  still below the energy reference: only 19 of 90 meals reach a quarter of it. A rule preferring filling meals was
+  measured (+37 kcal a day, uneven days) and not kept. Portions are a question for the dietitian.
+- **Withheld requests** of the last 14 days are in the dietitian's queue with the reason and the checks. The dietitian
+  can only propose a meal (approve and reject are refused), and it must pass every check. The sharing screen now says that
+  these requests are part of "Suggestions". A failed "another option" is not listed: the first meal still stands.
+- **Arabic**: the assistant's check explanations are in Arabic for an Arabic question (`app/assistant/arabic.py`, fixed
+  wording, no language model). An explanation is translated whole or left in English. The wording needs a native check.
+  Rule texts, check names and the rest of the app stay in English.
+- Checked: backend 802 passed, 1 skipped; app 142; portal 11; five Maestro flows; week plan and an Arabic question looked
+  at in the simulator. The portal's new screens were tested by component and API tests, not looked at in a browser.
+- New dependencies: none.
 
 ## Not done
 

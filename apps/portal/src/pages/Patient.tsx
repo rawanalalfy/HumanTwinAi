@@ -176,11 +176,19 @@ function Suggestions({ id }: { id: string }) {
           <tr key={x.recommendation_id}>
             <td>{when(x.created_at)}</td>
             <td>
-              <a href={`#/patient/${id}/suggestion/${x.recommendation_id}`}>{x.meal?.name ?? x.checked_meal ?? '—'}</a>
+              <a href={`#/patient/${id}/suggestion/${x.recommendation_id}`}>
+                {x.meal?.name ?? 'No meal passed the checks'}
+              </a>
               {x.revision_of ? <div className="small">your changed meal</div> : null}
             </td>
             <td>{STATUS[x.status] ?? x.status}</td>
-            <td>{x.review ? x.review.decision : x.status === 'RELEASED' && !x.revision_of ? 'waiting' : '—'}</td>
+            <td>
+              {x.review
+                ? x.review.decision
+                : ['RELEASED', 'WITHHELD'].includes(x.status) && !x.revision_of
+                  ? 'waiting'
+                  : '—'}
+            </td>
           </tr>
         ))}
       </tbody>

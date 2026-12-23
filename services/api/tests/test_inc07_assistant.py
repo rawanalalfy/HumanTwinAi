@@ -239,3 +239,73 @@ def test_a_dietitian_cannot_use_the_assistant(client: TestClient) -> None:  # no
     who, _ = dietitian(client)
     r = client.post("/api/v1/assistant/chat", json={"text": "hi", "local_time": now()}, headers=who)
     assert r.status_code == 403
+
+
+# ---- Arabic explanations ------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("text", ["ينفع آكل طحينة؟", "ينفع آكل كشري؟", "ينفع آكل سبانخ مع وارفارين؟"])
+def test_an_arabic_question_gets_arabic_explanations(client: TestClient, sesame: H, text: str) -> None:  # noqa: F811
+    body = say(client, sesame, text)
+    assert body["language"] == "ar" and body["checks"]
+    for c in body["checks"]:
+        assert re.search("[\u0600-\u06ff]{3}", c["text"]) and not re.search(r"\b(?:your|this|the|not)\b", c["text"]), c
+
+
+def test_an_explanation_is_translated_whole_or_not_at_all() -> None:
+    from app.assistant.arabic import in_arabic
+
+    known = "With today's logged meals this would reach 2,510 mg of sodium, above the daily level of 2,300 mg."
+    assert "2,510 مجم" in in_arabic(known) and "2,300 مجم" in in_arabic(known)
+    mixed = f"{known} A new sentence nobody translated."
+    assert in_arabic(mixed) == mixed
+
+
+def test_every_fixed_check_sentence_has_arabic_words() -> None:
+    """A changed or new sentence in checks.py shows up here instead of quietly staying English."""
+    from datetime import date
+    from decimal import Decimal
+
+    from app.assistant.arabic import in_arabic
+    from app.nutrition.calculator import Total
+    from app.safety import checks
+    from app.safety.dri import get_dri
+
+    dri, day = get_dri(), date(2026, 12, 23)
+    person_ = {"date_of_birth": "1995-01-01", "sex": "female", "height_cm": 165, "weight_kg": 60}
+    snaps: list[dict[str, Any]] = [
+        {"conditions": {"items": ["hypertension"]}}, {"person": {**person_, "pregnancy": "pregnant"}}, {"person": {}},
+        {"person": {"date_of_birth": "1995-01-01", "sex": "female"}, "goals": [{"goal_type": "weight_loss"}]},
+    ]  # fmt: skip
+    texts = [checks.clinical_limits(s, {}, None, day, dri).text for s in snaps]
+    kg: dict[str, Any] = {
+        "allergy": {
+            "confirmed_matches": [], "unsupported_profile_allergies": [], "potential_matches": [],
+            "uncertain_components": [],
+        }
+    }  # fmt: skip
+    listed = {"allergies": {"declared": "listed", "items": [{"allergen": "Milk"}]}}
+    for change, snap in [
+        ({}, {}), ({}, {"allergies": {"declared": "none"}}), ({}, listed),
+        ({"unsupported_profile_allergies": ["kiwi"]}, listed),
+        ({"potential_matches": [{"ingredient": "feta"}]}, listed),
+        ({"uncertain_components": [{"name": "sauce"}]}, listed),
+    ]:  # fmt: skip
+        texts.append(checks.allergies([], [], snap, {"allergy": kg["allergy"] | change}, None).text)
+    texts += [checks.medicines([], None, None).text, checks.medicines([{"name": "x"}], None, None).text]
+    for status in (
+        "UNKNOWN_MEDICATION", "PRODUCT_CONFIRMATION_REQUIRED", "PRODUCT_ID_NOT_MAPPED_TO_THIS_MEDICATION",
+        "NO_PRODUCT_LABEL_COVERAGE", "ROUTE_NOT_SUPPORTED_FOR_MEAL_TIMING", "OK",
+    ):  # fmt: skip
+        graph = {"meal_timing": [{"status": status, "medication": "warfarin"}], "food_drug": {"checks": []}}
+        texts.append(checks.medicines([{"name": "warfarin"}], graph, None).text)
+    level = dri.label_level("vitamin_k")
+    label = [{"medication": "warfarin", "source_url": "https://dailymed.nlm.nih.gov/", "text": "x"}]
+    for total in (Total("vitamin_k", Decimal(1), []), Total("vitamin_k", Decimal(900), []), Total("vitamin_k", None),
+                  Total("vitamin_k", Decimal(1), ["Dill"])):  # fmt: skip
+        vk = checks._vitamin_k(total, label, level)
+        assert vk is not None
+        texts.append(vk.text)
+    texts.append(checks.SALT_NOTE)
+    for t in texts:
+        assert in_arabic(t) != t, t

@@ -275,7 +275,8 @@ def test_a_change_during_the_check_runs_everything_again(client: TestClient, mon
     """FR39: the peanut meal would win; a peanut allergy saved while the checks run must stop it."""
     from app.recommend.coordinator import Coordinator
 
-    h = person(client, preferences={"like": ["peanut", "chicken"]})
+    ready = ["peanut", "chicken", "lettuce"]  # everything the peanut meal needs, so it stays first in a big catalogue
+    h = person(client, preferences={"like": ["peanut", "chicken"], "availability": ready})
     assert ask(client, h)["meal"]["name"] == PEANUT_MEAL
     rows("UPDATE recommendation SET created_at = now() - interval '9 days'")  # no variety penalty for the second ask
     original, calls = Coordinator.select, []

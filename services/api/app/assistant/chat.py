@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.assistant import general
+from app.assistant.arabic import in_arabic
 from app.assistant.foods import FoodIndex, Found, Scan, graph_names
 from app.assistant.quick_add import clean, language_of
 from app.assistant.understand import model_ready, understand
@@ -365,6 +366,9 @@ async def _food_question(
     )
     lines = [say(head, x=names[:1].upper() + names[1:])]
     why = "FAILED" if head == "failed" else None
+    if say.ar:
+        for c in results:
+            c.text, c.notes = in_arabic(c.text), [in_arabic(n) for n in c.notes]
     lines += [c.text for c in results if (c.result == why if why else c.result not in OK)]
     if out.not_recognised:
         lines.append(say("left", x=", ".join(out.not_recognised)))

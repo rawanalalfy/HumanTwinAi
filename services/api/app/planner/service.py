@@ -4,7 +4,8 @@ Every slot of the plan (a day and a meal type) goes through the same coordinator
 allergies, medicines, the clinical limits and the ranking. Nothing is relaxed for a plan.
 
 - Each planned day starts empty: the limits of a slot count the meals planned before it that day, not logged meals.
-- A meal is not planned twice on one day, and meals planned on the two days before count as "recent" (variety).
+- A meal is not planned twice on one day, and meals not yet in this plan are tried first. Only when none of them passes
+  is a meal repeated, rather than leaving the slot empty. This only orders the meals; every check still runs.
 - When the obstacle is the person's own record (for example allergies not filled in), every slot would end the same
   way, so the plan stops and says what is missing, like a single suggestion does.
 - The whole plan is read from one twin version; if the twin changes while it runs, the plan is made again.
@@ -35,7 +36,7 @@ from app.safety.dri import get_dri
 from app.safety.evidence import KnowledgeEvidence
 from app.twin.service import get_twin, latest_state
 
-PLAN_VERSION = "week-plan-1"
+PLAN_VERSION = "week-plan-2"  # 2: no repeats while another meal passes
 MEAL_TYPES = ("breakfast", "lunch", "dinner")
 VARIETY_DAYS = 2
 SHOWN = ("energy_kcal", "protein", "fibre", "sodium")
@@ -91,10 +92,18 @@ def plan(
         slots = []
         for meal_type in meal_types:
             ctx = replace(
-                base, local_date=day, meal_type=meal_type, today=so_far, today_meals=eaten,
-                recent=frozenset(recent | today), offered=frozenset(today),
-            )  # fmt: skip
-            out = coordinator.select(candidates, ctx)
+                base,
+                local_date=day,
+                meal_type=meal_type,
+                today=so_far,
+                today_meals=eaten,
+                recent=frozenset(recent | today),
+            )
+            used = today.union(*planned)
+            for skip in dict.fromkeys((frozenset(used), frozenset(today))):
+                out = coordinator.select(candidates, replace(ctx, offered=skip))
+                if out.pick is not None or out.status in STOPS:
+                    break
             if out.pick is None and out.status in STOPS:
                 return out_days, out
             slots.append(_slot(meal_type, out))
@@ -139,7 +148,13 @@ async def make_plan(db: AsyncSession, plan_id: uuid.UUID) -> str:
         base = await load_context(db, p.user_id, {"local_date": request["start_date"]})
         await db.commit()  # nothing is held while the rules run
         days, stop = await asyncio.to_thread(
-            plan, coordinator, candidates, base, start, request["days"], request["meal_types"]
+            plan,
+            coordinator,
+            candidates,
+            base,
+            start,
+            request["days"],
+            request["meal_types"],
         )
         state = await latest_state(db, (await get_twin(db, p.user_id)).twin_id)
         if state is None or state.version != base.version:

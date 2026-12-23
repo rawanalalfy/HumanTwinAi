@@ -12,7 +12,8 @@ export const SCOPES: { value: SharingScope; label: string; detail: string }[] = 
   {
     value: 'recommendations',
     label: 'Suggestions',
-    detail: 'Suggested meals with their check results, which can mention allergies, medicines and conditions',
+    detail:
+      'Suggested meals, and requests where no meal passed, with their check results. These can mention allergies, medicines and conditions',
   },
 ];
 

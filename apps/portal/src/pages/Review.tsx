@@ -38,7 +38,7 @@ function Meal({ rec }: { rec: Recommendation }) {
 
 function ReviewForm({ patient, rec, onDone }: { patient: string; rec: Recommendation; onDone: () => void }) {
   const foods = useLoad(async () => unwrap(await api.GET('/api/v1/dietitian/ingredients')), []);
-  const [decision, setDecision] = useState<'approve' | 'revise' | 'reject'>('approve');
+  const [decision, setDecision] = useState<'approve' | 'revise' | 'reject'>(rec.meal ? 'approve' : 'revise');
   const [reason, setReason] = useState('');
   const [name, setName] = useState(rec.meal ? `${rec.meal.name}, changed` : '');
   const [items, setItems] = useState<Item[]>(
@@ -81,23 +81,25 @@ function ReviewForm({ patient, rec, onDone }: { patient: string; rec: Recommenda
 
   return (
     <form className="card" onSubmit={(e) => void send(e)} aria-label="Review">
-      <h2>Your review</h2>
-      <div className="choices" role="radiogroup" aria-label="Decision">
-        {(['approve', 'revise', 'reject'] as const).map((d) => (
-          <label key={d}>
-            <input type="radio" name="decision" checked={decision === d} onChange={() => setDecision(d)} />
-            {d === 'approve' ? 'Approve' : d === 'revise' ? 'Change the meal' : 'Reject'}
-          </label>
-        ))}
-      </div>
+      <h2>{rec.meal ? 'Your review' : 'Propose a meal'}</h2>
+      {rec.meal ? (
+        <div className="choices" role="radiogroup" aria-label="Decision">
+          {(['approve', 'revise', 'reject'] as const).map((d) => (
+            <label key={d}>
+              <input type="radio" name="decision" checked={decision === d} onChange={() => setDecision(d)} />
+              {d === 'approve' ? 'Approve' : d === 'revise' ? 'Change the meal' : 'Reject'}
+            </label>
+          ))}
+        </div>
+      ) : null}
       {decision === 'revise' ? (
         <div className="stack">
           <p className="small">
-            The changed meal goes through every check again on the person&apos;s current record. If one fails or cannot
-            be settled, it is not sent and you see why.
+            {rec.meal ? 'The changed meal' : 'Your meal'} goes through every check again on the person&apos;s current
+            record. If one fails or cannot be settled, it is not sent and you see why.
           </p>
           <label>
-            Name of the changed meal
+            {rec.meal ? 'Name of the changed meal' : 'Name of the meal'}
             <input value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} />
           </label>
           {items.map((it, n) => (
@@ -175,7 +177,8 @@ export function Review({ patient, rec: id }: { patient: string; rec: string }) {
   const rec = r.data;
   if (r.error) return <p className="card error">{r.error}</p>;
   if (!rec) return null;
-  const open = rec.status === 'RELEASED' && !rec.review && !rec.revision_of && rec.meal;
+  const none = rec.status === 'WITHHELD' && !rec.alternative_to; // no meal passed: one can be proposed
+  const open = !rec.review && !rec.revision_of && ((rec.status === 'RELEASED' && rec.meal) || none);
   return (
     <>
       <a href={`#/patient/${patient}`}>← Back to the person</a>

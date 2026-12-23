@@ -208,6 +208,23 @@ describe('sharing', () => {
 });
 
 describe('review', () => {
+  it('says a meal was proposed, not changed, when none had passed', async () => {
+    const rec = {
+      meal: null,
+      review: {
+        decision: 'revise',
+        reason: 'Try this',
+        reviewer_name: 'Dr. Mona',
+        reviewer_license: null,
+        reviewed_at: '2026-12-20T10:00:00Z',
+        revised_recommendation_id: 'n',
+      },
+    } as unknown as Recommendation;
+    await render(<ReviewNote rec={rec} />);
+    expect(screen.getByText('Meal proposed by Dr. Mona')).toBeTruthy();
+    expect(screen.getByText(/Their meal passed the same checks/)).toBeTruthy();
+  });
+
   it('shows who decided, why, when, and that the licence is not verified', async () => {
     const rec = {
       review: {

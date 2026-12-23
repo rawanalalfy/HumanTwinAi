@@ -272,6 +272,45 @@ def test_a_revision_must_keep_the_person_s_dietary_rule_and_the_daily_limits(cli
     assert review(client, who, patient, rec["recommendation_id"], body).json()["code"] == "unknown_food"
 
 
+def test_a_request_without_a_meal_reaches_the_dietitian_who_can_only_propose(client: TestClient) -> None:
+    user = person(client, preferences={"dietary_rule": ["vegetarian"]})
+    rec = ask(client, user)
+    # The same request, as it is stored when no meal passes.
+    sql(
+        "UPDATE recommendation SET status = 'WITHHELD', withhold_reason = 'No meal passed.' "
+        "WHERE recommendation_id = $1",
+        uuid.UUID(rec["recommendation_id"]),
+    )
+    sql(
+        "UPDATE agent_result SET payload = payload - 'meal' WHERE role = 'coordinator' AND recommendation_id = $1",
+        uuid.UUID(rec["recommendation_id"]),
+    )
+    who, email = dietitian(client)
+    patient = share(client, user, who, email, ["recommendations"])
+    (row,) = client.get("/api/v1/dietitian/queue", headers=who).json()
+    assert (row["status"], row["meal"], row["message"]) == ("WITHHELD", None, "No meal passed.")
+    assert client.get("/api/v1/dietitian/patients", headers=who).json()[0]["waiting"] == 1
+
+    rid = rec["recommendation_id"]
+    r = review(client, who, patient, rid, {"decision": "approve", "reason": "Looks good"})
+    assert (r.status_code, r.json()["code"]) == (409, "no_meal")
+    known = foods(client, who)
+
+    def propose(name: str) -> Any:
+        items = [{"food_id": known[name], "grams": 150}]
+        body = {"decision": "revise", "reason": "Try this", "meal": {"name": "Mona's plate", "items": items}}
+        return review(client, who, patient, rid, body)
+
+    blocked = propose("Ground beef, cooked")  # the person's own rule still decides
+    assert (blocked.status_code, blocked.json()["code"]) == (409, "revision_blocked")
+    ok = propose("White rice, cooked")
+    assert ok.status_code == 201, ok.text
+    new = read(client, user, ok.json()["review"]["revised_recommendation_id"])
+    assert new["status"] == "RELEASED" and new["revision_of"] == rid and new["meal"]["name"] == "Mona's plate"
+    assert read(client, user, rid)["status"] == "WITHHELD"  # the first answer stays as it was
+    assert client.get("/api/v1/dietitian/queue", headers=who).json() == []
+
+
 def test_a_review_needs_a_reason_and_a_retry_changes_nothing(client: TestClient) -> None:
     user = person(client)
     rid = ask(client, user)["recommendation_id"]

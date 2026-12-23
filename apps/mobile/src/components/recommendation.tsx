@@ -112,19 +112,22 @@ const DECISION = { approve: 'Approved', revise: 'Changed', reject: 'Rejected' } 
 export function ReviewNote({ rec }: { rec: Recommendation }) {
   const r = rec.review;
   if (!r) return null;
+  const proposed = r.decision === 'revise' && !rec.meal; // no meal had passed, so nothing was changed
   const at = new Date(r.reviewed_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <Notice tone={r.decision === 'approve' ? 'info' : 'warn'}>
       <View testID="review" style={{ gap: space.xs }}>
         <Txt variant="bodySmall" style={{ color: colors.ink, fontFamily: fonts.bodySemi }}>
-          {DECISION[r.decision]} by {r.reviewer_name}
+          {proposed ? 'Meal proposed' : DECISION[r.decision]} by {r.reviewer_name}
         </Txt>
         <Txt variant="bodySmall">“{r.reason}”</Txt>
         <Txt variant="caption">
           {at} · licence {r.reviewer_license ?? 'not given'}, not verified by the app
         </Txt>
         {r.decision === 'revise' ? (
-          <Txt variant="caption">Their changed meal passed the same checks and is your newest suggestion.</Txt>
+          <Txt variant="caption">
+            {proposed ? 'Their meal' : 'Their changed meal'} passed the same checks and is your newest suggestion.
+          </Txt>
         ) : r.decision === 'reject' ? (
           <Txt variant="caption">This meal will not be suggested to you again.</Txt>
         ) : null}

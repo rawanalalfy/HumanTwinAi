@@ -449,7 +449,7 @@ export interface paths {
         };
         /**
          * Patient Recommendations
-         * @description Suggestions that ended with a meal, newest first, each with its review if it has one.
+         * @description Suggestions, newest first, each with its review if it has one. Also requests no meal passed the checks for.
          */
         get: operations["patient_recommendations_api_v1_dietitian_patients__patient_id__recommendations_get"];
         put?: never;
@@ -3866,10 +3866,18 @@ export interface components {
              * Format: date
              */
             local_date: string;
-            /** Meal */
-            meal: string;
+            /**
+             * Meal
+             * @description Null when no meal passed the checks (status WITHHELD)
+             */
+            meal: string | null;
             /** Meal Type */
             meal_type: string | null;
+            /**
+             * Message
+             * @description Why no meal was released
+             */
+            message?: string | null;
             /**
              * Patient Id
              * Format: uuid
